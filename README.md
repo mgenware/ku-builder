@@ -20,12 +20,12 @@ write a Go program using the library, or use the included examples.
   `ANDROID_NDK_PATH` environment variable overrides the resolved path, but
   `-ndk` is still required by the argument parser.
 
-| Platform | SDK (`-sdk`) | Architectures | Minimum OS/API |
-| --- | --- | --- | --- |
-| macOS | `macosx` | `arm64`, `x86_64` | macOS 11 |
-| iOS device | `iphoneos` | `arm64` | iOS 14 |
-| iOS Simulator | `iphonesimulator` | `arm64` | iOS 14 |
-| Android | `android` | `arm64`, `x86_64` | API 26 |
+| Platform      | SDK (`-sdk`)      | Architectures     | Minimum OS/API |
+| ------------- | ----------------- | ----------------- | -------------- |
+| macOS         | `macosx`          | `arm64`, `x86_64` | macOS 13       |
+| iOS device    | `iphoneos`        | `arm64`           | iOS 16         |
+| iOS Simulator | `iphonesimulator` | `arm64`           | iOS 16         |
+| Android       | `android`         | `arm64`, `x86_64` | API 26         |
 
 ## Build example
 
@@ -69,20 +69,27 @@ Use `-help` to see the defaults and targets configured by that particular
 program. Go's flag parser stops at the first positional argument, so put flags
 before positional arguments.
 
-| Flag | Description |
-| --- | --- |
-| `-platform`, `-p` | `macos` (`m`), `ios` (`i`, device and simulator), `android` (`a`), or `darwin` (`d`, macOS and iOS). |
-| `-sdk` | Select one SDK from the target table; overrides the platform's SDK selection. |
-| `-arch` | `arm64` or `x86_64`; omitted means all supported architectures per SDK. An explicitly selected architecture must be supported by every selected SDK. |
-| `-target`, `-t` | Target name, restricted by the calling program's `CLIOptions`. A configured default may make it optional. |
-| `-ndk` | Android NDK version or absolute path; required when the selected SDK is Android. With no platform, supplying it defaults the platform to Android. |
-| `-debug`, `-d` | Use debug instead of release settings and output directories. |
-| `-clean` | Clean temporary build directories before configuring. |
-| `-no-pull` | Skip `git pull` for existing source checkouts; does not prevent an initial clone. |
-| `-action` | `configure`, `clean`, `build`, or `make`; the calling program must interpret this value. The parser does not run an action itself. |
-| `-dylib` | Request dynamic rather than static libraries through `CLIArgs.LibType`; the calling program must use that value. |
-| `-sign` | Signing identity for programs that support signing. |
-| `-hardened` | Request hardened runtime for macOS framework signing. |
+- `-platform`, `-p`: `macos` (`m`), `ios` (`i`, device and simulator),
+  `android` (`a`), or `darwin` (`d`, macOS and iOS).
+- `-sdk`: Select one SDK from the target table; overrides the platform's SDK
+  selection.
+- `-arch`: `arm64` or `x86_64`; omitted means all supported architectures per
+  SDK. An explicitly selected architecture must be supported by every selected
+  SDK.
+- `-target`, `-t`: Target name, restricted by the calling program's
+  `CLIOptions`. A configured default may make it optional.
+- `-ndk`: Android NDK version or absolute path; required when the selected SDK is
+  Android. With no platform, supplying it defaults the platform to Android.
+- `-debug`, `-d`: Use debug instead of release settings and output directories.
+- `-clean`: Clean temporary build directories before configuring.
+- `-no-pull`: Skip `git pull` for existing source checkouts; does not prevent an
+  initial clone.
+- `-action`: `configure`, `clean`, `build`, or `make`; the calling program must
+  interpret this value. The parser does not run an action itself.
+- `-dylib`: Request dynamic rather than static libraries through
+  `CLIArgs.LibType`; the calling program must use that value.
+- `-sign`: Signing identity for programs that support signing.
+- `-hardened`: Request hardened runtime for macOS framework signing.
 
 For example, `example/main.go` explicitly passes `LibTypeStatic` and does not
 dispatch on `-action`, so neither flag changes its build sequence or library
