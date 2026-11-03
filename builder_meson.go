@@ -195,16 +195,27 @@ func (bp *Builder) createCrossFile() string {
 	sb.WriteString("[binaries]\n")
 	compilerPathMap := bp.GetToolchainPathMapWithOptions(BuildSystemMeson)
 	for _, pair := range compilerPathMap {
-		sb.WriteString(strings.ToLower(pair[0]) + " = '" + pair[1] + "'\n")
+		sb.WriteString(strings.ToLower(pair[0]))
+		sb.WriteString(" = '")
+		sb.WriteString(pair[1])
+		sb.WriteString("'\n")
 	}
 
 	sb.WriteString("[built-in options]\n")
 	cflags := bp.GetCompilerFlagsList(nil)
 	ldflags := bp.GetCompilerFlagsList(&GetCompilerFlagsOptions{LD: true})
-	sb.WriteString("c_args = " + joinStringsWithSingleQuotes(cflags) + "\n")
-	sb.WriteString("cpp_args = " + joinStringsWithSingleQuotes(cflags) + "\n")
-	sb.WriteString("c_link_args = " + joinStringsWithSingleQuotes(ldflags) + "\n")
-	sb.WriteString("cpp_link_args = " + joinStringsWithSingleQuotes(ldflags) + "\n")
+	sb.WriteString("c_args = ")
+	sb.WriteString(joinStringsWithSingleQuotes(cflags))
+	sb.WriteString("\n")
+	sb.WriteString("cpp_args = ")
+	sb.WriteString(joinStringsWithSingleQuotes(cflags))
+	sb.WriteString("\n")
+	sb.WriteString("c_link_args = ")
+	sb.WriteString(joinStringsWithSingleQuotes(ldflags))
+	sb.WriteString("\n")
+	sb.WriteString("cpp_link_args = ")
+	sb.WriteString(joinStringsWithSingleQuotes(ldflags))
+	sb.WriteString("\n")
 	sb.WriteString("b_staticpic = true\n")
 
 	sb.WriteString("[properties]\n")
@@ -214,7 +225,9 @@ func (bp *Builder) createCrossFile() string {
 	// sb.WriteString("sys_root = '" + osEnv.GetSDKRootPath() + "'\n")
 
 	pkgConfigLibDir := filepath.Join(be.OutDir, "lib", "pkgconfig")
-	sb.WriteString("pkg_config_libdir = '" + pkgConfigLibDir + "'\n")
+	sb.WriteString("pkg_config_libdir = '")
+	sb.WriteString(pkgConfigLibDir)
+	sb.WriteString("'\n")
 
 	// Required when cross-compiling for a different architecture (e.g., x86_64 to ARM) and your build system cannot directly execute the generated target binaries.
 	sb.WriteString("needs_exe_wrapper = true\n")

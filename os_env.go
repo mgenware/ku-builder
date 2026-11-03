@@ -346,12 +346,13 @@ func (e *OSEnv) VerifyDarwinStaticLibSDK(file string, minSDKVer string, sdk SDKE
 		key := parts[0]
 		value := parts[1]
 
-		if key == "platform" {
+		switch key {
+		case "platform":
 			if value != otoolPlatform {
 				e.shell.Quit(fmt.Sprintf("Unexpected platform in otool output: %s, expected: %s for file %s", value, otoolPlatform, file))
 			}
 			platformVerified = true
-		} else if key == "minos" {
+		case "minos":
 			if value != minSDKVer {
 				e.shell.Quit(fmt.Sprintf("Unexpected min SDK version in otool output: %s, expected: %s for file %s", value, minSDKVer, file))
 			}

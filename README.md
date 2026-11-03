@@ -58,9 +58,11 @@ build/{release|debug}/sdk-<sdk>/<arch>/<target>/
 
 **The environment loop cleans each target's `out` directory before running** by
 default. `-clean` additionally cleans temporary build directories when they are
-created. Programs can set `StartEnvLoopOptions.DisableAutoClean` to preserve
-`out`; take care not to run a build against directories containing files you
-need to keep.
+created. `StartEnvLoopOptions.AutoClean` selects which output directories are
+cleaned: `AutoCleanAll` (the default) cleans `out` and `dist`,
+`AutoCleanOutDir` cleans only `out`, `AutoCleanDistDir` cleans only `dist`, and
+`AutoCleanNone` disables automatic cleanup. The `dist` directory is cleaned
+only when dist output is enabled.
 
 ## Build-program CLI
 

@@ -10,6 +10,15 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
+type AutoCleanTarget int
+
+const (
+	AutoCleanAll AutoCleanTarget = iota
+	AutoCleanOutDir
+	AutoCleanDistDir
+	AutoCleanNone
+)
+
 type StartEnvLoopOptions struct {
 	// The main function to execute for each SDK/arch combination.
 	LoopFn func(*BuildEnv)
@@ -17,8 +26,8 @@ type StartEnvLoopOptions struct {
 	BeforeAllFn func(*Shell)
 	// Called after the loop ends, can be used for teardown.
 	AfterAllFn func(*Shell)
-	// When set, prevents automatic cleaning of the output directory before each loop iteration.
-	DisableAutoClean bool
+	// Specifies which directories to automatically clean before each loop iteration.
+	AutoClean AutoCleanTarget
 }
 
 func StartEnvLoopWithOptions(cliOpt *CLIOptions, opt *StartEnvLoopOptions) {
@@ -51,9 +60,16 @@ func StartEnvLoopWithOptions(cliOpt *CLIOptions, opt *StartEnvLoopOptions) {
 			osEnv := NewOSEnv(shell, sdk, arch)
 			env := NewBuildEnv(shell, osEnv)
 
-			if !opt.DisableAutoClean {
-				shell.Log(j9.LogLevelInfo, fmt.Sprintf("🚕 Cleaning output directory: %s", env.OutDir))
-				io2.CleanDir(env.OutDir)
+			autoClean := opt.AutoClean
+			if autoClean != AutoCleanNone {
+				if autoClean == AutoCleanAll || autoClean == AutoCleanOutDir {
+					shell.Log(j9.LogLevelInfo, fmt.Sprintf("🚕 Cleaning output directory: %s", env.OutDir))
+					io2.CleanDir(env.OutDir)
+				}
+				if (autoClean == AutoCleanAll || autoClean == AutoCleanDistDir) && env.DistDir != "" {
+					shell.Log(j9.LogLevelInfo, fmt.Sprintf("🚕 Cleaning dist directory: %s", env.DistDir))
+					io2.CleanDir(env.DistDir)
+				}
 			}
 			opt.LoopFn(env)
 		}
