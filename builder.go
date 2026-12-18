@@ -52,7 +52,7 @@ func (bp *Builder) installPrefix() string {
 	return bp.BuildEnv.OutDir
 }
 
-// VerifyFile checks the library selected by the builder's type and dist mode.
+// VerifyFile checks the library selected by the builder's dist mode and verification options.
 func (bp *Builder) VerifyFile(outFile string, opt *VerifyFileOptions) {
 	if outFile == "" {
 		return
@@ -65,10 +65,14 @@ func (bp *Builder) VerifyFile(outFile string, opt *VerifyFileOptions) {
 		opt = &VerifyFileOptions{}
 	}
 
-	filePath := bp.getVerifyFilePath(outFile)
+	libType := bp.LibType
+	if opt.Dylib {
+		libType = LibTypeDynamic
+	}
+	filePath := bp.getVerifyFilePath(outFile, libType)
 	e := bp.OS
-	e.VerifyFileArch(bp.LibType, filePath)
-	if !opt.SkipDarwinSDKVerCheck && e.IsDarwinPlatform() && bp.LibType == LibTypeStatic {
+	e.VerifyFileArch(libType, filePath)
+	if !opt.SkipDarwinSDKVerCheck && e.IsDarwinPlatform() && libType == LibTypeStatic {
 		minSDKVer := opt.DarwinSDKVer
 		if minSDKVer == "" {
 			minSDKVer = e.MinDarwinSDKVer()
@@ -77,12 +81,12 @@ func (bp *Builder) VerifyFile(outFile string, opt *VerifyFileOptions) {
 	}
 }
 
-func (bp *Builder) getVerifyFilePath(outFile string) string {
+func (bp *Builder) getVerifyFilePath(outFile string, libType LibType) string {
 	libDir := bp.BuildEnv.OutLibDir
 	if bp.distBuild {
 		libDir = bp.BuildEnv.DistLibDir
 	}
-	return filepath.Join(libDir, outFile+bp.OS.LibTypeExt(bp.LibType))
+	return filepath.Join(libDir, outFile+bp.OS.LibTypeExt(libType))
 }
 
 // `setup` indicates if it is called in the setup phase (e.g. Cmake generate or Meson setup).

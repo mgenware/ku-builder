@@ -128,6 +128,8 @@ func (be *BuildEnv) LogSummary() {
 }
 
 type VerifyFileOptions struct {
+	// Verify a dynamic library even when the builder's library type is static.
+	Dylib                 bool
 	SkipDarwinSDKVerCheck bool
 	DarwinSDKVer          string
 }

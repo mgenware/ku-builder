@@ -39,17 +39,22 @@ func TestProjectInstallDirectories(t *testing.T) {
 				}
 			}
 			for _, tc := range []struct {
-				name    string
-				hasDist bool
-				useDist bool
-				libType LibType
+				name        string
+				hasDist     bool
+				useDist     bool
+				libType     LibType
+				verifyDylib bool
 			}{
 				{name: "out"},
 				{name: "out-with-dist", hasDist: true},
 				{name: "dist", hasDist: true, useDist: true},
 				{name: "dynamic-out", hasDist: true, libType: LibTypeDynamic},
 				{name: "dynamic-dist", hasDist: true, useDist: true, libType: LibTypeDynamic},
+				{name: "static-project-dylib", hasDist: true, useDist: true, verifyDylib: true},
 			} {
+				if tc.verifyDylib && kind != "cmake" {
+					continue
+				}
 				t.Run(tc.name, func(t *testing.T) {
 					root := t.TempDir()
 					src := filepath.Join(root, "src")
@@ -58,7 +63,11 @@ func TestProjectInstallDirectories(t *testing.T) {
 					}
 					writeTestFile(t, filepath.Join(src, "fixture.c"), "int fixture(void) { return 1; }\n", 0644)
 					if kind == "cmake" {
-						writeTestFile(t, filepath.Join(src, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.16)\nproject(fixture C)\nadd_library(fixture fixture.c)\ninstall(TARGETS fixture ARCHIVE DESTINATION \"${CMAKE_INSTALL_LIBDIR}\" LIBRARY DESTINATION \"${CMAKE_INSTALL_LIBDIR}\")\n", 0644)
+						library := "add_library(fixture fixture.c)"
+						if tc.verifyDylib {
+							library = "add_library(fixture SHARED fixture.c)"
+						}
+						writeTestFile(t, filepath.Join(src, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.16)\nproject(fixture C)\n"+library+"\ninstall(TARGETS fixture ARCHIVE DESTINATION \"${CMAKE_INSTALL_LIBDIR}\" LIBRARY DESTINATION \"${CMAKE_INSTALL_LIBDIR}\")\n", 0644)
 					} else if kind == "meson" {
 						writeTestFile(t, filepath.Join(src, "meson.build"), "project('fixture', 'c')\nlibrary('fixture', 'fixture.c', install: true)\n", 0644)
 					} else {
@@ -103,13 +112,13 @@ func TestProjectInstallDirectories(t *testing.T) {
 					initOpt := &ProjectInitOptions{DistBuild: tc.useDist}
 					var verifyOpt *VerifyFileOptions
 					if tc.useDist {
-						verifyOpt = &VerifyFileOptions{}
+						verifyOpt = &VerifyFileOptions{Dylib: tc.verifyDylib}
 					}
 					project.Init(initOpt)
 					project.Build()
 					project.Install("libfixture", verifyOpt)
 					ext := ".a"
-					if tc.libType == LibTypeDynamic {
+					if tc.libType == LibTypeDynamic || tc.verifyDylib {
 						ext = ".dylib"
 					}
 					if _, err := os.Stat(filepath.Join(prefix, "lib", "libfixture"+ext)); err != nil {

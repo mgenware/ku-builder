@@ -29,7 +29,7 @@ func TestVerifyFilePathUsesBuilderSettings(t *testing.T) {
 				LibType:   tc.libType,
 				distBuild: tc.distBuild,
 			}
-			if got := b.getVerifyFilePath("libexample"); got != tc.want {
+			if got := b.getVerifyFilePath("libexample", b.LibType); got != tc.want {
 				t.Errorf("verification path = %q, want %q", got, tc.want)
 			}
 		})

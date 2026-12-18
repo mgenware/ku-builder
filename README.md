@@ -112,13 +112,13 @@ type. Program-specific defaults and callbacks are defined in `CLIOptions`.
 4. `Install("libname", nil)` verifies the installed library's architecture and,
    for Apple static libraries, minimum SDK version. Verification uses the
    project's library type and checks `dist/lib` for a dist build or `out/lib`
-   otherwise. Use `VerifyFileOptions` to adjust the Apple static-library SDK
-   version check.
+   otherwise. Set `VerifyFileOptions.Dylib` to verify a dynamic library built by
+   a static project. The options also adjust the Apple static-library SDK check.
 
 `CLIArgs`, `BuildEnv`, and `OSEnv` expose the selected options, output paths,
 and toolchain information. For custom build steps, use `Project.CoreBuilder()`
-and the builder helpers. Direct verification uses `Builder.VerifyFile` and the
-same project library type and dist mode as `Install`.
+and the builder helpers. Direct verification uses `Builder.VerifyFile` with the
+same defaults and options as `Install`.
 
 ### Output and distribution directories
 

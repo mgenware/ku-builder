@@ -2,8 +2,8 @@ package main
 
 import (
 	"github.com/mgenware/ku-builder"
-	"github.com/mgenware/ku-builder/example/png"
-	"github.com/mgenware/ku-builder/example/zlib"
+	"github.com/mgenware/ku-builder/example/libpng/png"
+	"github.com/mgenware/ku-builder/example/libpng/zlib"
 )
 
 func main() {
