@@ -111,12 +111,39 @@ type. Program-specific defaults and callbacks are defined in `CLIOptions`.
    [png.go](example/png/png.go) for a dependency and consumer.
 4. `Install("libname", nil)` verifies the installed library's architecture and,
    for Apple static libraries, minimum SDK version. For dynamic libraries,
-   pass appropriate `VerifyFileOptions`.
+   pass appropriate `VerifyFileOptions`. Installs default to verifying in
+   `dist/lib` for a dist build and `out/lib` otherwise; explicit options choose
+   the verification directory with `DistDir`.
 
 `CLIArgs`, `BuildEnv`, and `OSEnv` expose the selected options, output paths,
 and toolchain information. For custom build steps, use `Project.CoreBuilder()`
-and the builder helpers. `CLIOptions.CreateDistDir` creates `dist/include` and
-`dist/lib`, but the program must populate them.
+and the builder helpers.
+
+### Output and distribution directories
+
+By default, builds use `BuildEnv.OutDir` (`out`) for installed files, including
+headers in `OutIncludeDir` (`out/include`) and libraries in `OutLibDir`
+(`out/lib`). CMake uses `out` as its install prefix and dependency search path.
+
+For a two-phase build, you can install static dependencies to `out`, then link
+them into a final dynamic library installed separately in `BuildEnv.DistDir`
+(`dist`). Enable it with `CLIOptions.CreateDistDir`, and pass
+`ProjectInitOptions{DistBuild: true}` to the final project's `Init`. Other
+projects default to `out` even when the dist directory exists, and can share
+the same `BuildEnv`. See the [libavif example](example/libavif/main.go).
+
+For a dist build, CMake projects honoring `CMAKE_INSTALL_BINDIR` and
+`CMAKE_INSTALL_LIBDIR` install binaries into `dist` and libraries into
+`DistLibDir` (`dist/lib`). This applies to all of the project's installed
+libraries, not just the final dynamic library. The install prefix and dependency
+search paths remain `out`; headers are not automatically installed to
+`DistIncludeDir` (`dist/include`).
+
+Meson uses `dist` as its install prefix for a dist build, or `out` otherwise;
+its CMake and pkg-config dependency search paths remain under `out`. Make
+projects receive the same prefix through `configure --prefix` and must support
+that option. Projects can override these defaults; ensure install verification
+uses the corresponding directory.
 
 The [xcbuild](xcbuild/xcbuild.go) package packages existing dynamic libraries
 and headers from each target's `dist` directories into Apple frameworks and

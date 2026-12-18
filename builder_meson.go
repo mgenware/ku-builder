@@ -55,7 +55,7 @@ func (bp *Builder) GetMesonSetupArgsWithOptions(opt *GetMesonSetupArgsOptions) [
 	}
 	args = append(args, "--default-library="+libTypeArg)
 
-	args = append(args, "--prefix="+buildEnv.OutDir)
+	args = append(args, "--prefix="+bp.installPrefix())
 	args = append(args, "--cmake-prefix-path="+buildEnv.OutDir)
 
 	crossFilePath, err := bp.writeCrossFile()

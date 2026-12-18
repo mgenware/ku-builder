@@ -12,6 +12,9 @@ type ProjectInitOptions struct {
 	Args []string
 	Env  []string
 
+	// Install binaries and libraries to dist. Requires CLIOptions.CreateDistDir.
+	DistBuild bool
+
 	// Cmake options.
 	GetCmakeSetupArgsOptions *GetCmakeGenArgsOptions
 	RunCmakeSetupOptions     *RunCmakeGenOptions
@@ -32,7 +35,7 @@ type Project interface {
 	// Starts the build process. This should be called after `Init`.
 	Build()
 
-	// Installs the built library to the output directory. This should be called after `Build`.
+	// Installs the built library. This should be called after `Build`.
 	Install(outFile string, vfOpt *VerifyFileOptions)
 
 	// Returns the core builder for this project. This is used for advanced users who want to run custom commands.
@@ -60,6 +63,10 @@ func (p *CMakeProject) Init(opt *ProjectInitOptions) {
 	}
 
 	b := p.builder
+	if err := b.setDistBuild(opt.DistBuild); err != nil {
+		b.Shell.Quit(err.Error())
+		return
+	}
 	b.CloneAndGotoRepoSource()
 
 	args := b.GetCmakeGenArgsWithOptions(opt.GetCmakeSetupArgsOptions)
@@ -96,7 +103,14 @@ func (p *CMakeProject) Build() {
 
 func (p *CMakeProject) Install(outFile string, vfOpt *VerifyFileOptions) {
 	b := p.builder
-	b.RunCmakeInstall(outFile, vfOpt)
+	b.RunCmakeInstall(outFile, b.defaultInstallVerifyOptions(vfOpt))
+}
+
+func (bp *Builder) defaultInstallVerifyOptions(opt *VerifyFileOptions) *VerifyFileOptions {
+	if opt == nil && bp.distBuild {
+		return &VerifyFileOptions{DistDir: true}
+	}
+	return opt
 }
 
 type MakeProject struct {
@@ -120,6 +134,10 @@ func (p *MakeProject) Init(opt *ProjectInitOptions) {
 	}
 
 	b := p.builder
+	if err := b.setDistBuild(opt.DistBuild); err != nil {
+		b.Shell.Quit(err.Error())
+		return
+	}
 	srcDir := b.CloneAndGotoRepoSource()
 
 	env := b.GetMakeToolchainEnv(&GetToolchainEnvOptions{
@@ -140,7 +158,7 @@ func (p *MakeProject) Init(opt *ProjectInitOptions) {
 	}
 	b.Shell.Spawn(&j9.SpawnOpt{
 		Name: configureFilePath,
-		Args: opt.Args,
+		Args: append([]string{"--prefix=" + b.installPrefix()}, opt.Args...),
 		Env:  env,
 	})
 }
@@ -153,7 +171,7 @@ func (p *MakeProject) Build() {
 
 func (p *MakeProject) Install(outFile string, vfOpt *VerifyFileOptions) {
 	b := p.builder
-	b.RunMakeInstall(outFile, vfOpt)
+	b.RunMakeInstall(outFile, b.defaultInstallVerifyOptions(vfOpt))
 }
 
 type MesonProject struct {
@@ -177,6 +195,10 @@ func (p *MesonProject) Init(opt *ProjectInitOptions) {
 	}
 
 	bp := p.builder
+	if err := bp.setDistBuild(opt.DistBuild); err != nil {
+		bp.Shell.Quit(err.Error())
+		return
+	}
 	bp.CloneAndGotoRepoSource()
 
 	args := bp.GetMesonSetupArgsWithOptions(opt.GetMesonSetupArgsOptions)
@@ -208,5 +230,5 @@ func (p *MesonProject) Build() {
 
 func (p *MesonProject) Install(outFile string, vfOpt *VerifyFileOptions) {
 	b := p.builder
-	b.RunMesonInstall(outFile, vfOpt)
+	b.RunMesonInstall(outFile, b.defaultInstallVerifyOptions(vfOpt))
 }

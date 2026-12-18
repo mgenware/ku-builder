@@ -21,6 +21,8 @@ type Builder struct {
 	repoRootDir string
 	// Could be empty for non-CMake or non-Meson projects.
 	buildDir string
+	// Selected by the project's most recent Init.
+	distBuild bool
 }
 
 func NewBuilder(repo *RepoInfo, buildEnv *BuildEnv, libType LibType) *Builder {
@@ -33,6 +35,21 @@ func NewBuilder(repo *RepoInfo, buildEnv *BuildEnv, libType LibType) *Builder {
 		CLIArgs:     buildEnv.Shell.Args,
 		repoRootDir: generateRepoRootDir(repo),
 	}
+}
+
+func (bp *Builder) setDistBuild(distBuild bool) error {
+	if distBuild && (bp.BuildEnv.DistDir == "" || bp.BuildEnv.DistLibDir == "") {
+		return fmt.Errorf("DistBuild requires a dist directory; enable CLIOptions.CreateDistDir")
+	}
+	bp.distBuild = distBuild
+	return nil
+}
+
+func (bp *Builder) installPrefix() string {
+	if bp.distBuild {
+		return bp.BuildEnv.DistDir
+	}
+	return bp.BuildEnv.OutDir
 }
 
 // `setup` indicates if it is called in the setup phase (e.g. Cmake generate or Meson setup).
