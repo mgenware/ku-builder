@@ -2,10 +2,7 @@ module github.com/mgenware/ku-builder
 
 go 1.27.3
 
-require (
-	github.com/mgenware/j9/v3 v3.7.0
-	github.com/mgenware/ku-bricks v1.0.0
-)
+require github.com/mgenware/j9/v3 v3.7.0
 
 require (
 	github.com/fatih/color v1.19.0 // indirect

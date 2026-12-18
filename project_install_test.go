@@ -102,11 +102,12 @@ func TestProjectInstallDirectories(t *testing.T) {
 					}
 					repo := &RepoInfo{Name: "fixture", LocalRepoDir: src}
 					var project Project
-					if kind == "cmake" {
+					switch kind {
+					case "cmake":
 						project = NewCMakeProject(repo, be, tc.libType)
-					} else if kind == "meson" {
+					case "meson":
 						project = NewMesonProject(repo, be, tc.libType)
-					} else {
+					default:
 						project = NewMakeProject(repo, be, tc.libType)
 					}
 					initOpt := &ProjectInitOptions{DistBuild: tc.useDist}
