@@ -151,7 +151,7 @@ func (bp *Builder) RunMesonBuildOrInstall(opt *RunMesonBuildOrInstallOptions, ou
 		Env:  env,
 	})
 
-	bp.BuildEnv.VerifyFile(outFile, vfOpt)
+	bp.VerifyFile(outFile, vfOpt)
 }
 
 func (bp *Builder) RunMesonCompile() {

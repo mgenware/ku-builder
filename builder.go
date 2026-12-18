@@ -52,6 +52,39 @@ func (bp *Builder) installPrefix() string {
 	return bp.BuildEnv.OutDir
 }
 
+// VerifyFile checks the library selected by the builder's type and dist mode.
+func (bp *Builder) VerifyFile(outFile string, opt *VerifyFileOptions) {
+	if outFile == "" {
+		return
+	}
+	if !SupportedLibTypes[bp.LibType] {
+		bp.Shell.Quit(fmt.Sprintf("Invalid libType: %v, valid types: %v", bp.LibType, SupportedLibTypes))
+		return
+	}
+	if opt == nil {
+		opt = &VerifyFileOptions{}
+	}
+
+	filePath := bp.getVerifyFilePath(outFile)
+	e := bp.OS
+	e.VerifyFileArch(bp.LibType, filePath)
+	if !opt.SkipDarwinSDKVerCheck && e.IsDarwinPlatform() && bp.LibType == LibTypeStatic {
+		minSDKVer := opt.DarwinSDKVer
+		if minSDKVer == "" {
+			minSDKVer = e.MinDarwinSDKVer()
+		}
+		e.VerifyDarwinStaticLibSDK(filePath, minSDKVer, e.SDK)
+	}
+}
+
+func (bp *Builder) getVerifyFilePath(outFile string) string {
+	libDir := bp.BuildEnv.OutLibDir
+	if bp.distBuild {
+		libDir = bp.BuildEnv.DistLibDir
+	}
+	return filepath.Join(libDir, outFile+bp.OS.LibTypeExt(bp.LibType))
+}
+
 // `setup` indicates if it is called in the setup phase (e.g. Cmake generate or Meson setup).
 func (bp *Builder) GetKuBuiltinEnv(setup bool) []string {
 	be := bp.BuildEnv

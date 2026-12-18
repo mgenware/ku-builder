@@ -95,7 +95,7 @@ func (bp *Builder) RunCmakeBuildOrInstall(opt *RunCmakeBuildOrInstallOptions, ou
 		Env:  env,
 	})
 
-	bp.BuildEnv.VerifyFile(outFile, vfOpt)
+	bp.VerifyFile(outFile, vfOpt)
 }
 
 func (bp *Builder) RunCmakeBuild() {

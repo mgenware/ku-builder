@@ -110,14 +110,15 @@ type. Program-specific defaults and callbacks are defined in `CLIOptions`.
    variables. See [zlib.go](example/zlib/zlib.go) and
    [png.go](example/png/png.go) for a dependency and consumer.
 4. `Install("libname", nil)` verifies the installed library's architecture and,
-   for Apple static libraries, minimum SDK version. For dynamic libraries,
-   pass appropriate `VerifyFileOptions`. Installs default to verifying in
-   `dist/lib` for a dist build and `out/lib` otherwise; explicit options choose
-   the verification directory with `DistDir`.
+   for Apple static libraries, minimum SDK version. Verification uses the
+   project's library type and checks `dist/lib` for a dist build or `out/lib`
+   otherwise. Use `VerifyFileOptions` to adjust the Apple static-library SDK
+   version check.
 
 `CLIArgs`, `BuildEnv`, and `OSEnv` expose the selected options, output paths,
 and toolchain information. For custom build steps, use `Project.CoreBuilder()`
-and the builder helpers.
+and the builder helpers. Direct verification uses `Builder.VerifyFile` and the
+same project library type and dist mode as `Install`.
 
 ### Output and distribution directories
 
@@ -142,8 +143,8 @@ search paths remain `out`; headers are not automatically installed to
 Meson uses `dist` as its install prefix for a dist build, or `out` otherwise;
 its CMake and pkg-config dependency search paths remain under `out`. Make
 projects receive the same prefix through `configure --prefix` and must support
-that option. Projects can override these defaults; ensure install verification
-uses the corresponding directory.
+that option. Projects overriding these defaults must still install the verified
+library in the directory selected by `DistBuild`.
 
 The [xcbuild](xcbuild/xcbuild.go) package packages existing dynamic libraries
 and headers from each target's `dist` directories into Apple frameworks and

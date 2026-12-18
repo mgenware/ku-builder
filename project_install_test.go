@@ -39,15 +39,16 @@ func TestProjectInstallDirectories(t *testing.T) {
 				}
 			}
 			for _, tc := range []struct {
-				name     string
-				hasDist  bool
-				useDist  bool
-				override bool
+				name    string
+				hasDist bool
+				useDist bool
+				libType LibType
 			}{
 				{name: "out"},
 				{name: "out-with-dist", hasDist: true},
 				{name: "dist", hasDist: true, useDist: true},
-				{name: "override", hasDist: true, useDist: true, override: true},
+				{name: "dynamic-out", hasDist: true, libType: LibTypeDynamic},
+				{name: "dynamic-dist", hasDist: true, useDist: true, libType: LibTypeDynamic},
 			} {
 				t.Run(tc.name, func(t *testing.T) {
 					root := t.TempDir()
@@ -57,7 +58,7 @@ func TestProjectInstallDirectories(t *testing.T) {
 					}
 					writeTestFile(t, filepath.Join(src, "fixture.c"), "int fixture(void) { return 1; }\n", 0644)
 					if kind == "cmake" {
-						writeTestFile(t, filepath.Join(src, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.16)\nproject(fixture C)\nadd_library(fixture STATIC fixture.c)\ninstall(TARGETS fixture ARCHIVE DESTINATION \"${CMAKE_INSTALL_LIBDIR}\")\n", 0644)
+						writeTestFile(t, filepath.Join(src, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.16)\nproject(fixture C)\nadd_library(fixture fixture.c)\ninstall(TARGETS fixture ARCHIVE DESTINATION \"${CMAKE_INSTALL_LIBDIR}\" LIBRARY DESTINATION \"${CMAKE_INSTALL_LIBDIR}\")\n", 0644)
 					} else if kind == "meson" {
 						writeTestFile(t, filepath.Join(src, "meson.build"), "project('fixture', 'c')\nlibrary('fixture', 'fixture.c', install: true)\n", 0644)
 					} else {
@@ -93,27 +94,25 @@ func TestProjectInstallDirectories(t *testing.T) {
 					repo := &RepoInfo{Name: "fixture", LocalRepoDir: src}
 					var project Project
 					if kind == "cmake" {
-						project = NewCMakeProject(repo, be, LibTypeStatic)
+						project = NewCMakeProject(repo, be, tc.libType)
 					} else if kind == "meson" {
-						project = NewMesonProject(repo, be, LibTypeStatic)
+						project = NewMesonProject(repo, be, tc.libType)
 					} else {
-						project = NewMakeProject(repo, be, LibTypeStatic)
+						project = NewMakeProject(repo, be, tc.libType)
 					}
 					initOpt := &ProjectInitOptions{DistBuild: tc.useDist}
 					var verifyOpt *VerifyFileOptions
-					if tc.override {
-						prefix = out
-						if kind == "cmake" {
-							initOpt.Args = []string{"-DCMAKE_INSTALL_LIBDIR=" + be.OutLibDir}
-						} else {
-							initOpt.Args = []string{"--prefix=" + out}
-						}
+					if tc.useDist {
 						verifyOpt = &VerifyFileOptions{}
 					}
 					project.Init(initOpt)
 					project.Build()
 					project.Install("libfixture", verifyOpt)
-					if _, err := os.Stat(filepath.Join(prefix, "lib", "libfixture.a")); err != nil {
+					ext := ".a"
+					if tc.libType == LibTypeDynamic {
+						ext = ".dylib"
+					}
+					if _, err := os.Stat(filepath.Join(prefix, "lib", "libfixture"+ext)); err != nil {
 						t.Fatal(err)
 					}
 					if tc.name == "out-with-dist" {
@@ -151,17 +150,24 @@ for arg in "$@"; do
   case "$arg" in --prefix=*) prefix=${arg#--prefix=} ;; esac
 done
 src=$(dirname "$0")
-printf 'prefix := %s\nCC := %s\nCFLAGS := %s\nAR := %s\nsrc := %s\n' "$prefix" "$CC" "$CFLAGS" "$AR" "$src" > Makefile
+printf 'prefix := %s\nCC := %s\nCFLAGS := %s\nAR := %s\nsrc := %s\nlib_type := %s\n' "$prefix" "$CC" "$CFLAGS" "$AR" "$src" "$KU_LIB_TYPE" > Makefile
 cat "$src/Makefile.in" >> Makefile
 `
 
 const makeTestMakefile = `
-all: libfixture.a
+ifeq ($(lib_type),dynamic)
+libfile := libfixture.dylib
+else
+libfile := libfixture.a
+endif
+all: $(libfile)
 fixture.o:
 	$(CC) $(CFLAGS) -c "$(src)/fixture.c" -o fixture.o
 libfixture.a: fixture.o
 	$(AR) rcs libfixture.a fixture.o
-install: libfixture.a
+libfixture.dylib: fixture.o
+	$(CC) $(CFLAGS) -dynamiclib -o libfixture.dylib fixture.o
+install: $(libfile)
 	mkdir -p "$(prefix)/lib"
-	cp libfixture.a "$(prefix)/lib/"
+	cp "$(libfile)" "$(prefix)/lib/"
 `

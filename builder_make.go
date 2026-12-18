@@ -49,5 +49,5 @@ func (bp *Builder) RunMakeInstall(outFile string, vfOpt *VerifyFileOptions) {
 		Args: []string{"install"},
 		Env:  env,
 	})
-	bp.BuildEnv.VerifyFile(outFile, vfOpt)
+	bp.VerifyFile(outFile, vfOpt)
 }

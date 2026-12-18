@@ -103,14 +103,7 @@ func (p *CMakeProject) Build() {
 
 func (p *CMakeProject) Install(outFile string, vfOpt *VerifyFileOptions) {
 	b := p.builder
-	b.RunCmakeInstall(outFile, b.defaultInstallVerifyOptions(vfOpt))
-}
-
-func (bp *Builder) defaultInstallVerifyOptions(opt *VerifyFileOptions) *VerifyFileOptions {
-	if opt == nil && bp.distBuild {
-		return &VerifyFileOptions{DistDir: true}
-	}
-	return opt
+	b.RunCmakeInstall(outFile, vfOpt)
 }
 
 type MakeProject struct {
@@ -171,7 +164,7 @@ func (p *MakeProject) Build() {
 
 func (p *MakeProject) Install(outFile string, vfOpt *VerifyFileOptions) {
 	b := p.builder
-	b.RunMakeInstall(outFile, b.defaultInstallVerifyOptions(vfOpt))
+	b.RunMakeInstall(outFile, vfOpt)
 }
 
 type MesonProject struct {
@@ -230,5 +223,5 @@ func (p *MesonProject) Build() {
 
 func (p *MesonProject) Install(outFile string, vfOpt *VerifyFileOptions) {
 	b := p.builder
-	b.RunMesonInstall(outFile, b.defaultInstallVerifyOptions(vfOpt))
+	b.RunMesonInstall(outFile, vfOpt)
 }
