@@ -54,7 +54,7 @@ module maps:
 | `LibNames` | Optional filter for dylibs to package. Names match the dylib name derived from the filename, usually including `lib` (for example, `libexample`). |
 | `LibSubDir` | Optional subdirectory beneath each `dist/lib` where input dylibs are found. |
 | `IncludeSubDir` | Optional subdirectory beneath each `dist/include` used as the starting point for header lookup. |
-| `LibHeaderPathMap` | Maps an exact dylib name (for example, `libexample`) to its header directory, relative to `dist/include` plus `IncludeSubDir`. |
+| `HeaderSearchMap` | Maps an exact dylib name (for example, `libexample`) to a header file or directory, relative to `dist/include` plus `IncludeSubDir`. |
 | `GetDylibModuleMapContent` | Optional callback to supply module-map text for each dylib and SDK. If omitted, a map is generated automatically from the default header lookup described below. |
 | `AggressiveDepRpathUpdates` | By default, only dependencies whose paths are under the current build-type directory are rewritten. When true, dependencies outside `/usr/lib` and `/System/Library` are rewritten too. |
 
@@ -114,30 +114,29 @@ architecture-specific dylibs with `lipo`.
 ## Header selection, copying, and module maps
 
 Headers are taken from the **arm64** target's `dist/include` directory for each
-SDK. After applying `IncludeSubDir`, the default module map for a dylib named
-`libexample` uses this lookup order:
+SDK. After applying `IncludeSubDir`, a dylib named `libexample` searches only
+`include/example/` by default (the `lib` prefix is removed). All files in that
+directory are listed recursively as `header` entries and copied recursively
+into the framework's `Headers/` directory. Files are listed as paths relative
+to their source header directory, so nested headers retain their subdirectory
+paths in the module map.
 
-1. If `include/libexample/` exists, recursively list all files in it as
-   `header` entries.
-2. Otherwise, if `include/libexample.h` exists, add that file as the sole
-   `header` entry.
-3. If neither exists, stop with an error.
-
-The chosen directory's contents are copied recursively into the framework's
-`Headers/` directory. When the single-header fallback is used, the include
-directory is copied, but the generated module map references only
-`libexample.h`. `LibHeaderPathMap["libexample"]` overrides the source directory;
-without a custom module-map callback, all files in that mapped directory are
-listed recursively. Files are listed as paths relative to their source header
-directory, so nested headers retain their subdirectory paths in the module map.
+If that directory is missing or contains no files, packaging stops with a
+`No headers found` error. There is no fallback to `include/libexample/`,
+`include/libexample.h`, or the whole `include/` directory.
+`HeaderSearchMap["libexample"]` explicitly overrides the search path. A mapped
+directory is recursively listed and its contents are copied into `Headers/`;
+a mapped file is copied into `Headers/` using its filename and listed as the
+sole header in the default module map. A missing or empty mapped source also
+stops packaging with an error.
 
 Every detected dylib gets a `Modules/module.modulemap`. The default map names
 the framework module after the dylib and contains one `header` declaration for
 each discovered file, followed by `export *`. To use a different module name,
 header list, or module-map structure, provide `GetDylibModuleMapContent`; its
-returned text is used as-is. The custom callback bypasses default header
-discovery, but the selected header source directory must still exist so its
-contents can be copied into the framework.
+returned text is used as-is. The callback overrides the module-map contents,
+but the header source must still be found and contain files to copy into the
+framework.
 
 ## Framework and XCFramework outputs
 

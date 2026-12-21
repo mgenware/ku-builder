@@ -35,8 +35,8 @@ type XCBuildOptions struct {
 	// LibNames contains library names included in the XCFramework.
 	LibNames []string
 
-	// Maps library names to their header relative paths.
-	LibHeaderPathMap map[string]string
+	// Maps library names to header files or directories relative to the include directory.
+	HeaderSearchMap map[string]string
 
 	// GetDylibModuleMapContent returns module map content for a dynamic library.
 	GetDylibModuleMapContent func(ctx *XCDylibContext) string
@@ -68,7 +68,7 @@ type iFrameworkInfo struct {
 	// Example: sdk-iphoneos/framework/ffprobe/libavformat.framework/libavformat
 	BinPath string
 	// Example: sdk-iphoneos/arm64/ffprobe/include/libavformat
-	SourceHeadersDir string
+	SourceHeadersPath string
 	// Example: sdk-iphoneos/arm64/ffprobe/lib/libavformat.dylib
 	// Could be multiple if fat.
 	SourceDylibPaths []string

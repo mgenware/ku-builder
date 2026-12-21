@@ -89,32 +89,20 @@ func infoPlistForFw(libName, org string, isMacos bool) string {
 </plist>`
 }
 
-func moduleMapForFw(libName, includeDir string) (string, string, error) {
-	headerDir := filepath.Join(includeDir, libName)
-	info, err := os.Stat(headerDir)
-	if err == nil && info.IsDir() {
-		content, err := moduleMapForHeaderDir(libName, headerDir)
-		return headerDir, content, err
-	}
-	if err != nil && !os.IsNotExist(err) {
-		return "", "", fmt.Errorf("failed to inspect header directory %s: %w", headerDir, err)
-	}
-
-	headerFile := filepath.Join(includeDir, libName+".h")
-	info, err = os.Stat(headerFile)
+func moduleMapForHeaderPath(libName, headerPath string, allowFile bool) (string, bool, error) {
+	info, err := os.Stat(headerPath)
 	if err != nil {
-		return "", "", fmt.Errorf("neither header directory %s nor header file %s exists: %w", headerDir, headerFile, err)
+		return "", false, fmt.Errorf("cannot inspect header path %s: %w", headerPath, err)
 	}
-	if !info.Mode().IsRegular() {
-		return "", "", fmt.Errorf("header file is not a regular file: %s", headerFile)
+	if !info.IsDir() {
+		if !allowFile || !info.Mode().IsRegular() {
+			return "", false, fmt.Errorf("header path is not a directory or a mapped regular file: %s", headerPath)
+		}
+		return moduleMapContent(libName, []string{filepath.Base(headerPath)}), false, nil
 	}
 
-	return includeDir, moduleMapContent(libName, []string{libName + ".h"}), nil
-}
-
-func moduleMapForHeaderDir(libName, headerDir string) (string, error) {
 	var headers []string
-	err := filepath.WalkDir(headerDir, func(path string, entry fs.DirEntry, walkErr error) error {
+	err = filepath.WalkDir(headerPath+string(filepath.Separator)+".", func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
@@ -134,7 +122,7 @@ func moduleMapForHeaderDir(libName, headerDir string) (string, error) {
 		if !info.Mode().IsRegular() {
 			return nil
 		}
-		relPath, err := filepath.Rel(headerDir, path)
+		relPath, err := filepath.Rel(headerPath, path)
 		if err != nil {
 			return err
 		}
@@ -142,13 +130,13 @@ func moduleMapForHeaderDir(libName, headerDir string) (string, error) {
 		return nil
 	})
 	if err != nil {
-		return "", fmt.Errorf("failed to list headers in %s: %w", headerDir, err)
+		return "", false, fmt.Errorf("failed to list headers in %s: %w", headerPath, err)
 	}
 	if len(headers) == 0 {
-		return "", fmt.Errorf("no files found in header directory: %s", headerDir)
+		return "", false, fmt.Errorf("no files found in header directory: %s", headerPath)
 	}
 	sort.Strings(headers)
-	return moduleMapContent(libName, headers), nil
+	return moduleMapContent(libName, headers), true, nil
 }
 
 func moduleMapContent(libName string, headers []string) string {

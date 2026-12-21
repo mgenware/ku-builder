@@ -43,34 +43,11 @@ func (ctx *frameworkBuildContext) buildFramework(dylibInfo XCDylibInfo) iFramewo
 		includeDir = filepath.Join(includeDir, opt.IncludeSubDir)
 	}
 
-	srcDylibHeadersDir := includeDir
-	var fwModuleMapContent string
-	if opt.LibHeaderPathMap != nil && opt.LibHeaderPathMap[dylibInfo.Name] != "" {
-		srcDylibHeadersDir = filepath.Join(includeDir, opt.LibHeaderPathMap[dylibInfo.Name])
-		if opt.GetDylibModuleMapContent == nil {
-			var err error
-			fwModuleMapContent, err = moduleMapForHeaderDir(dylibInfo.Name, srcDylibHeadersDir)
-			if err != nil {
-				shell.Quit(fmt.Sprintf("Failed to create module map for %s: %v", dylibInfo.Name, err))
-			}
-		}
-	} else if opt.GetDylibModuleMapContent == nil {
-		var err error
-		srcDylibHeadersDir, fwModuleMapContent, err = moduleMapForFw(dylibInfo.Name, includeDir)
-		if err != nil {
-			shell.Quit(fmt.Sprintf("Failed to create module map for %s: %v", dylibInfo.Name, err))
-		}
-	} else {
-		headersWithDylibName := filepath.Join(includeDir, dylibInfo.Name)
-		dylibNameWithoutLibPrefix := trimLibPrefix(dylibInfo.Name)
-		headersWithDylibNameWithoutLibPrefix := filepath.Join(includeDir, dylibNameWithoutLibPrefix)
-		if io2.DirectoryExists(headersWithDylibName) {
-			srcDylibHeadersDir = headersWithDylibName
-		} else if io2.DirectoryExists(headersWithDylibNameWithoutLibPrefix) {
-			srcDylibHeadersDir = headersWithDylibNameWithoutLibPrefix
-		} else if !io2.DirectoryExists(includeDir) {
-			shell.Quit(fmt.Sprintf("Headers dir not found: %s", includeDir))
-		}
+	mappedPath := opt.HeaderSearchMap[dylibInfo.Name]
+	srcHeadersPath := headerPathForDylib(includeDir, dylibInfo.Name, mappedPath)
+	fwModuleMapContent, isDir, err := moduleMapForHeaderPath(dylibInfo.Name, srcHeadersPath, mappedPath != "")
+	if err != nil {
+		shell.Quit(fmt.Sprintf("No headers found: %s (%v)", srcHeadersPath, err))
 	}
 	if opt.GetDylibModuleMapContent != nil {
 		fwModuleMapContent = opt.GetDylibModuleMapContent(dylibCtx)
@@ -134,14 +111,14 @@ func (ctx *frameworkBuildContext) buildFramework(dylibInfo XCDylibInfo) iFramewo
 	})
 
 	infoPlistContent := infoPlistForFw(dylibInfo.Name, "com.mgenware", isMacos)
-	err := os.WriteFile(fwInfoPlistPath, []byte(infoPlistContent), 0644)
+	err = os.WriteFile(fwInfoPlistPath, []byte(infoPlistContent), 0644)
 	if err != nil {
 		shell.Quit(fmt.Sprintf("Error writing Info.plist at %s: %v", fwInfoPlistPath, err))
 	}
 
 	shell.Spawn(&j9.SpawnOpt{
 		Name: "cp",
-		Args: []string{"-R", filepath.Join(srcDylibHeadersDir, "."), fwHeadersDir},
+		Args: headerCopyArgs(srcHeadersPath, fwHeadersDir, isDir),
 	})
 
 	fmt.Printf("Creating modulemap for %s\n", dylibInfo.Name)
@@ -175,11 +152,25 @@ func (ctx *frameworkBuildContext) buildFramework(dylibInfo XCDylibInfo) iFramewo
 	}
 
 	return iFrameworkInfo{
-		LibInfo:          dylibInfo,
-		Path:             fwPath,
-		BinPath:          fwBinPath,
-		SourceHeadersDir: srcDylibHeadersDir,
-		SourceDylibPaths: archDylibPaths,
-		IsFat:            srcDylibFat,
+		LibInfo:           dylibInfo,
+		Path:              fwPath,
+		BinPath:           fwBinPath,
+		SourceHeadersPath: srcHeadersPath,
+		SourceDylibPaths:  archDylibPaths,
+		IsFat:             srcDylibFat,
 	}
+}
+
+func headerPathForDylib(includeDir, dylibName, headerPath string) string {
+	if headerPath != "" {
+		return filepath.Join(includeDir, headerPath)
+	}
+	return filepath.Join(includeDir, trimLibPrefix(dylibName))
+}
+
+func headerCopyArgs(src, dest string, isDir bool) []string {
+	if isDir {
+		return []string{"-R", src + string(filepath.Separator) + ".", dest}
+	}
+	return []string{"-RL", src, dest}
 }
