@@ -5,6 +5,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/mgenware/j9/v3"
@@ -41,15 +43,6 @@ func Build(opt *XCBuildOptions) {
 		userLibs = make(map[string]bool)
 		for _, lib := range opt.LibNames {
 			userLibs[lib] = true
-		}
-	}
-
-	// Target lib names with modulemap (NOTE: key is target lib names).
-	moduleMapTargetLibNames := make(map[string]bool)
-	if opt.GetModuleMapTargets != nil {
-		moduleMapTargets := opt.GetModuleMapTargets(xcCtx)
-		for _, target := range moduleMapTargets {
-			moduleMapTargetLibNames[ku.GetTargetLibName(target)] = true
 		}
 	}
 
@@ -111,7 +104,6 @@ func Build(opt *XCBuildOptions) {
 			}
 		}
 
-		hasLibModulemapSet := false
 		// Used to get headers for the resulting dylib.
 		arm64TargetDir := filepath.Join(ku.GetSDKArchDir(sdkDir, ku.ArchArm64), target)
 
@@ -127,29 +119,45 @@ func Build(opt *XCBuildOptions) {
 			}
 
 			arm64DistDir := ku.GetTargetDistDir(arm64TargetDir)
-			srcDylibHeadersDir := filepath.Join(arm64DistDir, "include")
+			includeDir := filepath.Join(arm64DistDir, "include")
 			if opt.IncludeSubDir != "" {
-				srcDylibHeadersDir = filepath.Join(srcDylibHeadersDir, opt.IncludeSubDir)
+				includeDir = filepath.Join(includeDir, opt.IncludeSubDir)
 			}
 
-			// Check if `../include/${libabc}` exists.
-			headersWithDylibName := filepath.Join(srcDylibHeadersDir, dylibInfo.Name)
-			dylibNameWithoutLibPrefix := trimLibPrefix(dylibInfo.Name)
-			// Check if `../include/${abc}` exists.
-			headersWithDylibNameWithoutLibPrefix := filepath.Join(srcDylibHeadersDir, dylibNameWithoutLibPrefix)
+			srcDylibHeadersDir := includeDir
+			var fwModuleMapContent string
 			if opt.LibHeaderPathMap != nil && opt.LibHeaderPathMap[dylibInfo.Name] != "" {
-				srcDylibHeadersDir = filepath.Join(srcDylibHeadersDir, opt.LibHeaderPathMap[dylibInfo.Name])
-			} else if io2.DirectoryExists(headersWithDylibName) {
-				srcDylibHeadersDir = headersWithDylibName
-			} else if io2.DirectoryExists(headersWithDylibNameWithoutLibPrefix) {
-				srcDylibHeadersDir = headersWithDylibNameWithoutLibPrefix
-			} else if !io2.DirectoryExists(srcDylibHeadersDir) {
-				fmt.Printf("Headers dir not found: %s\n", srcDylibHeadersDir)
-				os.Exit(1)
+				srcDylibHeadersDir = filepath.Join(includeDir, opt.LibHeaderPathMap[dylibInfo.Name])
+				if opt.GetDylibModuleMapContent == nil {
+					var err error
+					fwModuleMapContent, err = moduleMapForHeaderDir(dylibInfo.Name, srcDylibHeadersDir)
+					if err != nil {
+						shell.Quit(fmt.Sprintf("Failed to create module map for %s: %v", dylibInfo.Name, err))
+					}
+				}
+			} else if opt.GetDylibModuleMapContent == nil {
+				var err error
+				srcDylibHeadersDir, fwModuleMapContent, err = moduleMapForFw(dylibInfo.Name, includeDir)
+				if err != nil {
+					shell.Quit(fmt.Sprintf("Failed to create module map for %s: %v", dylibInfo.Name, err))
+				}
+			} else {
+				headersWithDylibName := filepath.Join(includeDir, dylibInfo.Name)
+				dylibNameWithoutLibPrefix := trimLibPrefix(dylibInfo.Name)
+				headersWithDylibNameWithoutLibPrefix := filepath.Join(includeDir, dylibNameWithoutLibPrefix)
+				if io2.DirectoryExists(headersWithDylibName) {
+					srcDylibHeadersDir = headersWithDylibName
+				} else if io2.DirectoryExists(headersWithDylibNameWithoutLibPrefix) {
+					srcDylibHeadersDir = headersWithDylibNameWithoutLibPrefix
+				} else if !io2.DirectoryExists(includeDir) {
+					shell.Quit(fmt.Sprintf("Headers dir not found: %s", includeDir))
+				}
+			}
+			if opt.GetDylibModuleMapContent != nil {
+				fwModuleMapContent = opt.GetDylibModuleMapContent(dylibCtx)
 			}
 			isMacos := sdk == ku.SDKMacos
 			srcDylibFat := ku.FatSDKs[sdk]
-			hasModuleMap := moduleMapTargetLibNames[dylibInfo.Name]
 
 			fwPath := filepath.Join(sdkFwDir, dylibInfo.Name+".framework")
 			var fwContentDir string
@@ -222,24 +230,17 @@ func Build(opt *XCBuildOptions) {
 			}
 
 			// Headers
-			shell.Shell("cp -R " + filepath.Join(srcDylibHeadersDir, "*") + " " + fwHeadersDir)
+			shell.Spawn(&j9.SpawnOpt{
+				Name: "cp",
+				Args: []string{"-R", filepath.Join(srcDylibHeadersDir, "."), fwHeadersDir},
+			})
 
-			// Modulemap for [target].framework.
-			if hasModuleMap {
-				fmt.Printf("Creating modulemap for %s\n", dylibInfo.Name)
-				fwModuleMapFile := filepath.Join(fwModulesDir, "module.modulemap")
-
-				var fwModuleMapContent string
-				if opt.GetDylibModuleMapContent != nil {
-					fwModuleMapContent = opt.GetDylibModuleMapContent(dylibCtx)
-				} else {
-					fwModuleMapContent = moduleMapForFw(dylibInfo.Name)
-				}
-				err = os.WriteFile(fwModuleMapFile, []byte(fwModuleMapContent), 0644)
-				if err != nil {
-					shell.Quit(fmt.Sprintf("Error writing module.modulemap at %s: %v", fwModuleMapFile, err))
-				}
-				hasLibModulemapSet = true
+			// Add modulemap for the framework.
+			fmt.Printf("Creating modulemap for %s\n", dylibInfo.Name)
+			fwModuleMapFile := filepath.Join(fwModulesDir, "module.modulemap")
+			err = os.WriteFile(fwModuleMapFile, []byte(fwModuleMapContent), 0644)
+			if err != nil {
+				shell.Quit(fmt.Sprintf("Error writing module.modulemap at %s: %v", fwModuleMapFile, err))
 			}
 
 			// Set up symlinks for macOS framework.
@@ -250,10 +251,7 @@ func Build(opt *XCBuildOptions) {
 					Name: "ln",
 					Args: []string{"-s", "A", filepath.Join(fwPath, "Versions/Current")},
 				})
-				symItems := []string{"Headers", "Resources", dylibInfo.Name}
-				if hasModuleMap {
-					symItems = append(symItems, "Modules")
-				}
+				symItems := []string{"Headers", "Resources", dylibInfo.Name, "Modules"}
 				for _, symName := range symItems {
 					shell.Spawn(&j9.SpawnOpt{
 						Name:       "ln",
@@ -284,9 +282,6 @@ func Build(opt *XCBuildOptions) {
 
 			fwMap[dylibInfo.Name] = append(fwMap[dylibInfo.Name], fwInfo)
 		} // end of creating frameworks from `dylibInfoList`.
-		if !hasLibModulemapSet {
-			shell.Quit(fmt.Sprintf("No modulemap set for target %s, `moduleMapSet`: %v, `dylibInfoList`: %v", target, moduleMapTargetLibNames, dylibInfoList))
-		}
 	} // end of `for sdks`.
 
 	xcRootDir := ku.GetXCFrameworkDir(buildTypeDir)
@@ -440,12 +435,76 @@ func infoPlistForFw(libName, org string, isMacos bool) string {
 </plist>`
 }
 
-func moduleMapForFw(libName string) string {
-	return `framework module ` + libName + ` {
-	header "` + libName + `.h"
+func moduleMapForFw(libName, includeDir string) (string, string, error) {
+	headerDir := filepath.Join(includeDir, libName)
+	info, err := os.Stat(headerDir)
+	if err == nil && info.IsDir() {
+		content, err := moduleMapForHeaderDir(libName, headerDir)
+		return headerDir, content, err
+	}
+	if err != nil && !os.IsNotExist(err) {
+		return "", "", fmt.Errorf("failed to inspect header directory %s: %w", headerDir, err)
+	}
 
-	export *
-}`
+	headerFile := filepath.Join(includeDir, libName+".h")
+	info, err = os.Stat(headerFile)
+	if err != nil {
+		return "", "", fmt.Errorf("neither header directory %s nor header file %s exists: %w", headerDir, headerFile, err)
+	}
+	if !info.Mode().IsRegular() {
+		return "", "", fmt.Errorf("header file is not a regular file: %s", headerFile)
+	}
+
+	return includeDir, moduleMapContent(libName, []string{libName + ".h"}), nil
+}
+
+func moduleMapForHeaderDir(libName, headerDir string) (string, error) {
+	var headers []string
+	err := filepath.WalkDir(headerDir, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		if info.Mode()&fs.ModeSymlink != 0 {
+			info, err = os.Stat(path)
+			if err != nil {
+				return err
+			}
+		}
+		if !info.Mode().IsRegular() {
+			return nil
+		}
+		relPath, err := filepath.Rel(headerDir, path)
+		if err != nil {
+			return err
+		}
+		headers = append(headers, filepath.ToSlash(relPath))
+		return nil
+	})
+	if err != nil {
+		return "", fmt.Errorf("failed to list headers in %s: %w", headerDir, err)
+	}
+	if len(headers) == 0 {
+		return "", fmt.Errorf("no files found in header directory: %s", headerDir)
+	}
+	sort.Strings(headers)
+	return moduleMapContent(libName, headers), nil
+}
+
+func moduleMapContent(libName string, headers []string) string {
+	var content strings.Builder
+	fmt.Fprintf(&content, "framework module %s {\n", libName)
+	for _, header := range headers {
+		fmt.Fprintf(&content, "\theader %s\n", strconv.Quote(header))
+	}
+	content.WriteString("\texport *\n}\n")
+	return content.String()
 }
 
 func verifyNoLocalDepInDylib(shell *ku.Shell, dylibPath string) {

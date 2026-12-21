@@ -32,12 +32,8 @@ package main
 import "github.com/mgenware/ku-builder/xcbuild"
 
 func main() {
-    const target = "libexample"
     xcbuild.Build(&xcbuild.XCBuildOptions{
-        DefaultTarget: target,
-        GetModuleMapTargets: func(ctx *xcbuild.XCContext) []string {
-            return []string{target}
-        },
+        DefaultTarget: "libexample",
     })
 }
 ```
@@ -59,13 +55,12 @@ module maps:
 | `LibSubDir` | Optional subdirectory beneath each `dist/lib` where input dylibs are found. |
 | `IncludeSubDir` | Optional subdirectory beneath each `dist/include` used as the starting point for header lookup. |
 | `LibHeaderPathMap` | Maps an exact dylib name (for example, `libexample`) to its header directory, relative to `dist/include` plus `IncludeSubDir`. |
-| `GetModuleMapTargets` | Returns library target names that should get module maps. Names are normalized to start with `lib` before matching dylib names. At least one dylib must match in every selected SDK. |
-| `GetDylibModuleMapContent` | Optional callback to supply module-map text for a dylib and SDK. If omitted, a default map is generated for that dylib. |
+| `GetDylibModuleMapContent` | Optional callback to supply module-map text for each dylib and SDK. If omitted, a map is generated automatically from the default header lookup described below. |
 | `AggressiveDepRpathUpdates` | By default, only dependencies whose paths are under the current build-type directory are rewritten. When true, dependencies outside `/usr/lib` and `/System/Library` are rewritten too. |
 
-The callbacks receive an `XCContext` containing the parsed CLI arguments,
-target, and shell tunnel; the module-map-content callback also receives the
-dylib name and SDK in an `XCDylibContext`.
+`GetDylibModuleMapContent` receives the dylib name and SDK in an
+`XCDylibContext`. When supplied, its content replaces the automatically
+generated module map.
 
 ## CLI and selected SDKs
 
@@ -116,21 +111,33 @@ The same dylib names must be available in the selected architecture directories
 for every SDK being packaged. The framework binary is assembled from those
 architecture-specific dylibs with `lipo`.
 
-## Header selection and copying
+## Header selection, copying, and module maps
 
 Headers are taken from the **arm64** target's `dist/include` directory for each
-SDK. After applying `IncludeSubDir`, lookup for a dylib named `libexample`
-works in this order:
+SDK. After applying `IncludeSubDir`, the default module map for a dylib named
+`libexample` uses this lookup order:
 
-1. A non-empty `LibHeaderPathMap["libexample"]` selects that mapped directory.
-2. Otherwise, use `include/libexample/` if it exists.
-3. Otherwise, use `include/example/` if it exists (the `lib` prefix is removed).
-4. Otherwise, use the `include/` directory itself, if it exists.
+1. If `include/libexample/` exists, recursively list all files in it as
+   `header` entries.
+2. Otherwise, if `include/libexample.h` exists, add that file as the sole
+   `header` entry.
+3. If neither exists, stop with an error.
 
-The selected directory's non-hidden contents are copied recursively into the
-framework's `Headers/` directory. This copies all matching files and
-subdirectories, not only files with header extensions. A mapped path takes
-precedence over the automatic directory-name checks.
+The chosen directory's contents are copied recursively into the framework's
+`Headers/` directory. When the single-header fallback is used, the include
+directory is copied, but the generated module map references only
+`libexample.h`. `LibHeaderPathMap["libexample"]` overrides the source directory;
+without a custom module-map callback, all files in that mapped directory are
+listed recursively. Files are listed as paths relative to their source header
+directory, so nested headers retain their subdirectory paths in the module map.
+
+Every detected dylib gets a `Modules/module.modulemap`. The default map names
+the framework module after the dylib and contains one `header` declaration for
+each discovered file, followed by `export *`. To use a different module name,
+header list, or module-map structure, provide `GetDylibModuleMapContent`; its
+returned text is used as-is. The custom callback bypasses default header
+discovery, but the selected header source directory must still exist so its
+contents can be copied into the framework.
 
 ## Framework and XCFramework outputs
 
@@ -154,23 +161,6 @@ build/{release|debug}/xcframework/<platform>/<target>/<library>.xcframework/
 With one SDK selected, the output platform name is `macos` for `macosx` and
 `ios` for either iOS SDK. With multiple SDKs, it follows the selected platform
 (`darwin` by default).
-
-## Module maps
-
-The default module map is:
-
-```modulemap
-framework module libexample {
-    header "libexample.h"
-    export *
-}
-```
-
-Provide `GetModuleMapTargets` for at least one library in each selected SDK;
-`Build` exits if no module map was created for an SDK. Use
-`GetDylibModuleMapContent` to customize the map per dylib or SDK. The named
-header in the default map must actually be present in the copied `Headers/`
-directory.
 
 ## Dependency paths and signing
 

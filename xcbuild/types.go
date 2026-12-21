@@ -38,8 +38,6 @@ type XCBuildOptions struct {
 	// Maps library names to their header relative paths.
 	LibHeaderPathMap map[string]string
 
-	// GetModuleMapTargets returns targets that should receive module maps.
-	GetModuleMapTargets func(ctx *XCContext) []string
 	// GetDylibModuleMapContent returns module map content for a dynamic library.
 	GetDylibModuleMapContent func(ctx *XCDylibContext) string
 
