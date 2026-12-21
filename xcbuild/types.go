@@ -32,7 +32,8 @@ type XCBuildOptions struct {
 
 	// Lists the allowed targets for CLI args.
 	AllowedTargets []string
-	// LibNames contains library names included in the XCFramework.
+	// LibNames filters detected dylibs by name. If empty, all detected dylibs
+	// are packaged.
 	LibNames []string
 
 	// Maps library names to header files or directories relative to the include directory.

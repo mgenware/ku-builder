@@ -51,7 +51,7 @@ module maps:
 | ----- | -------- |
 | `DefaultTarget` | Fallback target passed to ku-builder's CLI parser. Required if `-target` is not supplied. |
 | `AllowedTargets` | Optional allow-list for `-target`. If empty, only `DefaultTarget` is allowed. |
-| `LibNames` | Optional filter for dylibs to package. Names match the dylib name derived from the filename, usually including `lib` (for example, `libexample`). |
+| `LibNames` | Optional filter for dylibs to package. Names match the dylib name derived from the filename, usually including `lib` (for example, `libexample`). If empty, all detected dylibs are packaged. |
 | `LibSubDir` | Optional subdirectory beneath each `dist/lib` where input dylibs are found. |
 | `IncludeSubDir` | Optional subdirectory beneath each `dist/include` used as the starting point for header lookup. |
 | `HeaderSearchMap` | Maps an exact dylib name (for example, `libexample`) to a header file or directory, relative to `dist/include` plus `IncludeSubDir`. |
