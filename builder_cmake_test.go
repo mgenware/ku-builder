@@ -12,28 +12,32 @@ func TestCmakeInstallDirectories(t *testing.T) {
 	dist := filepath.Join(root, "dist")
 
 	for _, tc := range []struct {
-		name       string
-		distDir    string
-		distLibDir string
-		distBuild  bool
-		binDir     string
-		libDir     string
+		name           string
+		distDir        string
+		distLibDir     string
+		distIncludeDir string
+		distBuild      bool
+		binDir         string
+		libDir         string
+		includeDir     string
 	}{
-		{name: "out", binDir: out, libDir: filepath.Join(out, "lib")},
-		{name: "out-with-dist", distDir: dist, distLibDir: filepath.Join(dist, "lib"), binDir: out, libDir: filepath.Join(out, "lib")},
-		{name: "dist", distDir: dist, distLibDir: filepath.Join(dist, "lib"), distBuild: true, binDir: dist, libDir: filepath.Join(dist, "lib")},
+		{name: "out", binDir: out, libDir: filepath.Join(out, "lib"), includeDir: filepath.Join(out, "include")},
+		{name: "out-with-dist", distDir: dist, distLibDir: filepath.Join(dist, "lib"), distIncludeDir: filepath.Join(dist, "include"), binDir: out, libDir: filepath.Join(out, "lib"), includeDir: filepath.Join(out, "include")},
+		{name: "dist", distDir: dist, distLibDir: filepath.Join(dist, "lib"), distIncludeDir: filepath.Join(dist, "include"), distBuild: true, binDir: dist, libDir: filepath.Join(dist, "lib"), includeDir: filepath.Join(dist, "include")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shell := NewShell(CreateDefaultTunnel(), &CLIArgs{})
 			osEnv := NewOSEnv(shell, "", "")
 			be := &BuildEnv{
-				Shell:       shell,
-				OSEnv:       osEnv,
-				OutDir:      out,
-				OutLibDir:   filepath.Join(out, "lib"),
-				DistDir:     tc.distDir,
-				DistLibDir:  tc.distLibDir,
-				TmpBuildDir: filepath.Join(root, tc.name, "build"),
+				Shell:          shell,
+				OSEnv:          osEnv,
+				OutDir:         out,
+				OutLibDir:      filepath.Join(out, "lib"),
+				OutIncludeDir:  filepath.Join(out, "include"),
+				DistDir:        tc.distDir,
+				DistLibDir:     tc.distLibDir,
+				DistIncludeDir: tc.distIncludeDir,
+				TmpBuildDir:    filepath.Join(root, tc.name, "build"),
 			}
 			builder := NewBuilder(&RepoInfo{Name: "test"}, be, LibTypeStatic)
 			if err := builder.setDistBuild(tc.distBuild); err != nil {
@@ -44,6 +48,7 @@ func TestCmakeInstallDirectories(t *testing.T) {
 				"-DCMAKE_INSTALL_PREFIX=" + out,
 				"-DCMAKE_INSTALL_BINDIR=" + tc.binDir,
 				"-DCMAKE_INSTALL_LIBDIR=" + tc.libDir,
+				"-DCMAKE_INSTALL_INCLUDEDIR=" + tc.includeDir,
 				"-DCMAKE_PREFIX_PATH=" + out,
 				"-DCMAKE_LIBRARY_PATH=" + filepath.Join(out, "lib"),
 			} {
@@ -60,6 +65,7 @@ func TestDistBuildRequiresDistDirectories(t *testing.T) {
 		{},
 		{DistDir: "/dist"},
 		{DistLibDir: "/dist/lib"},
+		{DistDir: "/dist", DistLibDir: "/dist/lib"},
 	} {
 		builder := &Builder{BuildEnv: be}
 		if err := builder.setDistBuild(true); err == nil {
@@ -69,7 +75,7 @@ func TestDistBuildRequiresDistDirectories(t *testing.T) {
 }
 
 func TestDistBuildIsPerBuilder(t *testing.T) {
-	be := &BuildEnv{OutDir: "/out", DistDir: "/dist", DistLibDir: "/dist/lib"}
+	be := &BuildEnv{OutDir: "/out", DistDir: "/dist", DistLibDir: "/dist/lib", DistIncludeDir: "/dist/include"}
 	dependency := &Builder{BuildEnv: be}
 	final := &Builder{BuildEnv: be}
 	if err := final.setDistBuild(true); err != nil {

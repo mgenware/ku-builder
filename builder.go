@@ -38,8 +38,8 @@ func NewBuilder(repo *RepoInfo, buildEnv *BuildEnv, libType LibType) *Builder {
 }
 
 func (bp *Builder) setDistBuild(distBuild bool) error {
-	if distBuild && (bp.BuildEnv.DistDir == "" || bp.BuildEnv.DistLibDir == "") {
-		return fmt.Errorf("DistBuild requires a dist directory; enable CLIOptions.CreateDistDir")
+	if distBuild && (bp.BuildEnv.DistDir == "" || bp.BuildEnv.DistLibDir == "" || bp.BuildEnv.DistIncludeDir == "") {
+		return fmt.Errorf("DistBuild requires dist, include, and lib directories; enable CLIOptions.CreateDistDir")
 	}
 	bp.distBuild = distBuild
 	return nil

@@ -12,7 +12,7 @@ type ProjectInitOptions struct {
 	Args []string
 	Env  []string
 
-	// Install binaries and libraries to dist. Requires CLIOptions.CreateDistDir.
+	// Install binaries, libraries, and headers to dist. Requires CLIOptions.CreateDistDir.
 	DistBuild bool
 
 	// Cmake options.

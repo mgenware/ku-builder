@@ -133,12 +133,12 @@ them into a final dynamic library installed separately in `BuildEnv.DistDir`
 projects default to `out` even when the dist directory exists, and can share
 the same `BuildEnv`. See the [libavif example](example/libavif/main.go).
 
-For a dist build, CMake projects honoring `CMAKE_INSTALL_BINDIR` and
-`CMAKE_INSTALL_LIBDIR` install binaries into `dist` and libraries into
-`DistLibDir` (`dist/lib`). This applies to all of the project's installed
-libraries, not just the final dynamic library. The install prefix and dependency
-search paths remain `out`; headers are not automatically installed to
-`DistIncludeDir` (`dist/include`).
+For a dist build, CMake projects honoring `CMAKE_INSTALL_BINDIR`,
+`CMAKE_INSTALL_LIBDIR`, and `CMAKE_INSTALL_INCLUDEDIR` install binaries into
+`dist`, libraries into `DistLibDir` (`dist/lib`), and headers into
+`DistIncludeDir` (`dist/include`). This applies to all of the project's
+installed libraries and headers, including bundled dependencies. The install
+prefix and dependency search paths remain `out`.
 
 Meson uses `dist` as its install prefix for a dist build, or `out` otherwise;
 its CMake and pkg-config dependency search paths remain under `out`. Make

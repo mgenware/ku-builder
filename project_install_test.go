@@ -63,11 +63,12 @@ func TestProjectInstallDirectories(t *testing.T) {
 					}
 					writeTestFile(t, filepath.Join(src, "fixture.c"), "int fixture(void) { return 1; }\n", 0644)
 					if kind == "cmake" {
+						writeTestFile(t, filepath.Join(src, "fixture.h"), "int fixture(void);\n", 0644)
 						library := "add_library(fixture fixture.c)"
 						if tc.verifyDylib {
 							library = "add_library(fixture SHARED fixture.c)"
 						}
-						writeTestFile(t, filepath.Join(src, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.16)\nproject(fixture C)\n"+library+"\ninstall(TARGETS fixture ARCHIVE DESTINATION \"${CMAKE_INSTALL_LIBDIR}\" LIBRARY DESTINATION \"${CMAKE_INSTALL_LIBDIR}\")\n", 0644)
+						writeTestFile(t, filepath.Join(src, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.16)\nproject(fixture C)\n"+library+"\ninstall(TARGETS fixture ARCHIVE DESTINATION \"${CMAKE_INSTALL_LIBDIR}\" LIBRARY DESTINATION \"${CMAKE_INSTALL_LIBDIR}\")\ninstall(FILES fixture.h DESTINATION \"${CMAKE_INSTALL_INCLUDEDIR}\")\n", 0644)
 					} else if kind == "meson" {
 						writeTestFile(t, filepath.Join(src, "meson.build"), "project('fixture', 'c')\nlibrary('fixture', 'fixture.c', install: true)\n", 0644)
 					} else {
@@ -125,12 +126,22 @@ func TestProjectInstallDirectories(t *testing.T) {
 					if _, err := os.Stat(filepath.Join(prefix, "lib", "libfixture"+ext)); err != nil {
 						t.Fatal(err)
 					}
+					if kind == "cmake" {
+						if _, err := os.Stat(filepath.Join(prefix, "include", "fixture.h")); err != nil {
+							t.Fatal(err)
+						}
+					}
 					if tc.name == "out-with-dist" {
 						project.Init(&ProjectInitOptions{DistBuild: true})
 						project.Build()
 						project.Install("libfixture", nil)
 						if _, err := os.Stat(filepath.Join(be.DistLibDir, "libfixture.a")); err != nil {
 							t.Fatal(err)
+						}
+						if kind == "cmake" {
+							if _, err := os.Stat(filepath.Join(be.DistIncludeDir, "fixture.h")); err != nil {
+								t.Fatal(err)
+							}
 						}
 					}
 					if tc.name == "dist" {
@@ -139,6 +150,11 @@ func TestProjectInstallDirectories(t *testing.T) {
 						project.Install("libfixture", nil)
 						if _, err := os.Stat(filepath.Join(be.OutLibDir, "libfixture.a")); err != nil {
 							t.Fatal(err)
+						}
+						if kind == "cmake" {
+							if _, err := os.Stat(filepath.Join(be.OutIncludeDir, "fixture.h")); err != nil {
+								t.Fatal(err)
+							}
 						}
 					}
 				})

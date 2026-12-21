@@ -147,9 +147,11 @@ func (bp *Builder) GetCmakeGenArgsWithOptions(opt *GetCmakeGenArgsOptions) []str
 
 	installBinDir := buildEnv.OutDir
 	installLibDir := buildEnv.OutLibDir
+	installIncludeDir := buildEnv.OutIncludeDir
 	if bp.distBuild {
 		installBinDir = buildEnv.DistDir
 		installLibDir = buildEnv.DistLibDir
+		installIncludeDir = buildEnv.DistIncludeDir
 	}
 
 	switch osEnv.SDK {
@@ -165,10 +167,11 @@ func (bp *Builder) GetCmakeGenArgsWithOptions(opt *GetCmakeGenArgsOptions) []str
 
 	args := []string{
 		"-DCMAKE_SYSTEM_NAME=" + targetOS,
-		// Keep relative install destinations, including headers, in out even when binaries and libraries go to dist.
+		// Keep other relative install destinations and dependency searches in out.
 		"-DCMAKE_INSTALL_PREFIX=" + buildEnv.OutDir,
 		"-DCMAKE_INSTALL_BINDIR=" + installBinDir,
 		"-DCMAKE_INSTALL_LIBDIR=" + installLibDir,
+		"-DCMAKE_INSTALL_INCLUDEDIR=" + installIncludeDir,
 		"-DCMAKE_PREFIX_PATH=" + buildEnv.OutDir,
 		"-DCMAKE_LIBRARY_PATH=" + buildEnv.OutLibDir,
 	}
