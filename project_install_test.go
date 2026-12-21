@@ -40,17 +40,16 @@ func TestProjectInstallDirectories(t *testing.T) {
 			}
 			for _, tc := range []struct {
 				name        string
-				hasDist     bool
 				useDist     bool
 				libType     LibType
 				verifyDylib bool
 			}{
 				{name: "out"},
-				{name: "out-with-dist", hasDist: true},
-				{name: "dist", hasDist: true, useDist: true},
-				{name: "dynamic-out", hasDist: true, libType: LibTypeDynamic},
-				{name: "dynamic-dist", hasDist: true, useDist: true, libType: LibTypeDynamic},
-				{name: "static-project-dylib", hasDist: true, useDist: true, verifyDylib: true},
+				{name: "out-with-dist"},
+				{name: "dist", useDist: true},
+				{name: "dynamic-out", libType: LibTypeDynamic},
+				{name: "dynamic-dist", useDist: true, libType: LibTypeDynamic},
+				{name: "static-project-dylib", useDist: true, verifyDylib: true},
 			} {
 				if tc.verifyDylib && kind != "cmake" {
 					continue
@@ -93,11 +92,9 @@ func TestProjectInstallDirectories(t *testing.T) {
 						TmpCrossfileDir: filepath.Join(root, "crossfiles"),
 					}
 					prefix := out
-					if tc.hasDist {
-						be.DistDir = filepath.Join(root, "dist")
-						be.DistIncludeDir = filepath.Join(be.DistDir, "include")
-						be.DistLibDir = filepath.Join(be.DistDir, "lib")
-					}
+					be.DistDir = filepath.Join(root, "dist")
+					be.DistIncludeDir = filepath.Join(be.DistDir, "include")
+					be.DistLibDir = filepath.Join(be.DistDir, "lib")
 					if tc.useDist {
 						prefix = be.DistDir
 					}
@@ -118,7 +115,19 @@ func TestProjectInstallDirectories(t *testing.T) {
 					}
 					project.Init(initOpt)
 					project.Build()
+					if _, err := os.Stat(be.DistDir); !os.IsNotExist(err) {
+						t.Fatalf("dist directory exists before install or cannot be inspected: %v", err)
+					}
 					project.Install("libfixture", verifyOpt)
+					if tc.useDist {
+						for _, dir := range []string{be.DistIncludeDir, be.DistLibDir} {
+							if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+								t.Fatalf("dist install did not create %s: %v", dir, err)
+							}
+						}
+					} else if _, err := os.Stat(be.DistDir); !os.IsNotExist(err) {
+						t.Fatalf("out install created dist or cannot be inspected: %v", err)
+					}
 					ext := ".a"
 					if tc.libType == LibTypeDynamic || tc.verifyDylib {
 						ext = ".dylib"
@@ -145,6 +154,12 @@ func TestProjectInstallDirectories(t *testing.T) {
 						}
 					}
 					if tc.name == "dist" {
+						marker := filepath.Join(be.DistDir, "marker")
+						writeTestFile(t, marker, "preserve", 0644)
+						project.Install("libfixture", nil)
+						if _, err := os.Stat(marker); err != nil {
+							t.Fatalf("repeated install removed existing dist content: %v", err)
+						}
 						project.Init(nil)
 						project.Build()
 						project.Install("libfixture", nil)

@@ -60,17 +60,7 @@ func StartEnvLoopWithOptions(cliOpt *CLIOptions, opt *StartEnvLoopOptions) {
 			osEnv := NewOSEnv(shell, sdk, arch)
 			env := NewBuildEnv(shell, osEnv)
 
-			autoClean := opt.AutoClean
-			if autoClean != AutoCleanNone {
-				if autoClean == AutoCleanAll || autoClean == AutoCleanOutDir {
-					shell.Log(j9.LogLevelInfo, fmt.Sprintf("🚕 Cleaning output directory: %s", env.OutDir))
-					io2.CleanDir(env.OutDir)
-				}
-				if (autoClean == AutoCleanAll || autoClean == AutoCleanDistDir) && env.DistDir != "" {
-					shell.Log(j9.LogLevelInfo, fmt.Sprintf("🚕 Cleaning dist directory: %s", env.DistDir))
-					io2.CleanDir(env.DistDir)
-				}
-			}
+			cleanBuildDirs(env, opt.AutoClean)
 			opt.LoopFn(env)
 		}
 	}
@@ -81,6 +71,19 @@ func StartEnvLoopWithOptions(cliOpt *CLIOptions, opt *StartEnvLoopOptions) {
 	}
 
 	shell.Log(j9.LogLevelInfo, "🚕 Build loop completed")
+}
+
+func cleanBuildDirs(env *BuildEnv, autoClean AutoCleanTarget) {
+	if autoClean == AutoCleanAll || autoClean == AutoCleanOutDir {
+		env.Shell.Log(j9.LogLevelInfo, fmt.Sprintf("🚕 Cleaning output directory: %s", env.OutDir))
+		io2.CleanDir(env.OutDir)
+	}
+	if autoClean == AutoCleanAll || autoClean == AutoCleanDistDir {
+		env.Shell.Log(j9.LogLevelInfo, fmt.Sprintf("🚕 Cleaning dist directory: %s", env.DistDir))
+		if err := os.RemoveAll(env.DistDir); err != nil {
+			panic(fmt.Errorf("failed to clean dist directory %s: %w", env.DistDir, err))
+		}
+	}
 }
 
 func StartEnvLoop(cliOpt *CLIOptions, fn func(*BuildEnv)) {

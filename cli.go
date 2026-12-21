@@ -53,10 +53,8 @@ type CLIOptions struct {
 	DefaultSDK      SDKEnum
 	DefaultArch     ArchEnum
 	DefaultAction   CLIAction
-	CreateDistDir   bool
-
-	BeforeParseFn func()
-	AfterParseFn  func(cliArgs *CLIArgs)
+	BeforeParseFn   func()
+	AfterParseFn    func(cliArgs *CLIArgs)
 }
 
 func ParseCLIArgs(opt *CLIOptions) *CLIArgs {

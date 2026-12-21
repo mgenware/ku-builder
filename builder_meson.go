@@ -145,6 +145,9 @@ func (bp *Builder) RunMesonBuildOrInstall(opt *RunMesonBuildOrInstallOptions, ou
 	env = append(env,
 		"KU_MESON_ACTION="+string(opt.Action),
 	)
+	if opt.Action == MesonActionInstall {
+		bp.prepareInstall()
+	}
 	bp.Shell.Spawn(&j9.SpawnOpt{
 		Name: "meson",
 		Args: args,

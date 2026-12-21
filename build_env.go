@@ -42,7 +42,7 @@ type BuildEnv struct {
 	// ${OutDir}/lib
 	OutLibDir string
 
-	// Optional dist dir for the target (some libraries might use it to output final products).
+	// Dist dir for the target; created when needed.
 	DistDir string
 	// ${DistDir}/include
 	DistIncludeDir string
@@ -65,6 +65,7 @@ func NewBuildEnv(shell *Shell, env *OSEnv) *BuildEnv {
 	target := cliArgs.Target
 	targetDir := filepath.Join(archDir, target)
 	outDir := filepath.Join(targetDir, OutDirName)
+	distDir := filepath.Join(targetDir, DistDirName)
 	tmpDir := filepath.Join(targetDir, "tmp")
 	tmpBuildDir := filepath.Join(tmpDir, "build")
 	tmpCrossfileDir := filepath.Join(tmpDir, "crossfiles")
@@ -96,6 +97,9 @@ func NewBuildEnv(shell *Shell, env *OSEnv) *BuildEnv {
 		OutDir:          outDir,
 		OutIncludeDir:   outIncludeDir,
 		OutLibDir:       outLibDir,
+		DistDir:         distDir,
+		DistIncludeDir:  filepath.Join(distDir, "include"),
+		DistLibDir:      filepath.Join(distDir, "lib"),
 		TmpDir:          tmpDir,
 		TmpBuildDir:     tmpBuildDir,
 		TmpCrossfileDir: tmpCrossfileDir,
@@ -103,18 +107,6 @@ func NewBuildEnv(shell *Shell, env *OSEnv) *BuildEnv {
 
 	targetLibName := GetTargetLibName(target)
 	ctx.TargetLibName = targetLibName
-
-	if cliArgs.Options != nil && cliArgs.Options.CreateDistDir {
-		distDir := filepath.Join(targetDir, DistDirName)
-		distIncludeDir := filepath.Join(distDir, "include")
-		distLibDir := filepath.Join(distDir, "lib")
-		io2.Mkdirp(distIncludeDir)
-		io2.Mkdirp(distLibDir)
-
-		ctx.DistDir = distDir
-		ctx.DistIncludeDir = distIncludeDir
-		ctx.DistLibDir = distLibDir
-	}
 
 	return ctx
 }

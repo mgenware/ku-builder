@@ -44,6 +44,7 @@ func (bp *Builder) RunMake() {
 
 func (bp *Builder) RunMakeInstall(outFile string, vfOpt *VerifyFileOptions) {
 	env := bp.GetKuBuiltinEnv(false)
+	bp.prepareInstall()
 	bp.BuildEnv.Shell.Spawn(&j9.SpawnOpt{
 		Name: "make",
 		Args: []string{"install"},

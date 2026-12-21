@@ -39,10 +39,17 @@ func NewBuilder(repo *RepoInfo, buildEnv *BuildEnv, libType LibType) *Builder {
 
 func (bp *Builder) setDistBuild(distBuild bool) error {
 	if distBuild && (bp.BuildEnv.DistDir == "" || bp.BuildEnv.DistLibDir == "" || bp.BuildEnv.DistIncludeDir == "") {
-		return fmt.Errorf("DistBuild requires dist, include, and lib directories; enable CLIOptions.CreateDistDir")
+		return fmt.Errorf("DistBuild requires dist, include, and lib paths")
 	}
 	bp.distBuild = distBuild
 	return nil
+}
+
+func (bp *Builder) prepareInstall() {
+	if bp.distBuild {
+		io2.Mkdirp(bp.BuildEnv.DistIncludeDir)
+		io2.Mkdirp(bp.BuildEnv.DistLibDir)
+	}
 }
 
 func (bp *Builder) installPrefix() string {

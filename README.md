@@ -53,7 +53,7 @@ Each SDK/architecture iteration writes to:
 build/{release|debug}/sdk-<sdk>/<arch>/<target>/
   out/                  installed headers and libraries
   tmp/build/<repo>/     temporary build files
-  dist/                 optional distribution files, if enabled by the program
+  dist/                 distribution files, created when needed
 ```
 
 **The environment loop cleans each target's `out` directory before running** by
@@ -61,8 +61,8 @@ default. `-clean` additionally cleans temporary build directories when they are
 created. `StartEnvLoopOptions.AutoClean` selects which output directories are
 cleaned: `AutoCleanAll` (the default) cleans `out` and `dist`,
 `AutoCleanOutDir` cleans only `out`, `AutoCleanDistDir` cleans only `dist`, and
-`AutoCleanNone` disables automatic cleanup. The `dist` directory is cleaned
-only when dist output is enabled.
+`AutoCleanNone` disables automatic cleanup. Cleaning `dist` removes it even
+when no project installs to it; it is recreated only when needed.
 
 ## Build-program CLI
 
@@ -128,10 +128,12 @@ headers in `OutIncludeDir` (`out/include`) and libraries in `OutLibDir`
 
 For a two-phase build, you can install static dependencies to `out`, then link
 them into a final dynamic library installed separately in `BuildEnv.DistDir`
-(`dist`). Enable it with `CLIOptions.CreateDistDir`, and pass
-`ProjectInitOptions{DistBuild: true}` to the final project's `Init`. Other
-projects default to `out` even when the dist directory exists, and can share
-the same `BuildEnv`. See the [libavif example](example/libavif/main.go).
+(`dist`). Pass `ProjectInitOptions{DistBuild: true}` to the final project's
+`Init`. Other projects default to `out` even when the dist directory exists,
+and can share the same `BuildEnv`. See the [libavif example](example/libavif/main.go).
+Dist paths are available immediately, but the directories are created only
+before a dist install. Custom install steps must create their destination
+directories themselves.
 
 For a dist build, CMake projects honoring `CMAKE_INSTALL_BINDIR`,
 `CMAKE_INSTALL_LIBDIR`, and `CMAKE_INSTALL_INCLUDEDIR` install binaries into

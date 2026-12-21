@@ -89,6 +89,9 @@ func (bp *Builder) RunCmakeBuildOrInstall(opt *RunCmakeBuildOrInstallOptions, ou
 	env = append(env,
 		"KU_CMAKE_ACTION="+string(opt.Action),
 	)
+	if opt.Action == CmakeActionInstall {
+		bp.prepareInstall()
+	}
 	bp.Shell.Spawn(&j9.SpawnOpt{
 		Name: "cmake",
 		Args: args,
