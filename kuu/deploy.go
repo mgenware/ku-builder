@@ -10,6 +10,7 @@ import (
 	"github.com/mgenware/ku-builder"
 )
 
+// RunKuDeploy copies build outputs to the deployment directories for a target platform.
 func RunKuDeploy(shell *ku.Shell, target string, debug bool, platform ku.PlatformEnum) {
 	rootKuConfig := ReadKuConfig(shell)
 

@@ -7,11 +7,15 @@ import (
 	"github.com/mgenware/j9/v3"
 )
 
+// RunCmakeGenOptions configures CMake project generation.
 type RunCmakeGenOptions struct {
+	// Args contains CMake command-line arguments.
 	Args []string
-	Env  []string
+	// Env contains environment variables for the CMake process.
+	Env []string
 }
 
+// RunCmakeGen runs CMake to generate a build tree.
 func (bp *Builder) RunCmakeGen(opt *RunCmakeGenOptions) {
 	bp.NotNullOrQuit(opt, "opt")
 
@@ -28,22 +32,30 @@ func (bp *Builder) RunCmakeGen(opt *RunCmakeGenOptions) {
 	})
 }
 
+// CmakeActionType identifies a CMake build or install action.
+// CmakeActionType identifies a CMake build or install action.
 type CmakeActionType string
 
+// Supported CMake action values.
 const (
 	CmakeActionBuild   CmakeActionType = "build"
 	CmakeActionInstall CmakeActionType = "install"
 )
 
+// RunCmakeBuildOrInstallOptions configures a CMake build or install operation.
 type RunCmakeBuildOrInstallOptions struct {
 	// Required.
 	Action CmakeActionType
 
-	Target    string
+	// Target selects a CMake target; an empty Target builds the default target.
+	Target string
+	// ExtraArgs contains additional CMake arguments.
 	ExtraArgs []string
-	Env       []string
+	// Env contains environment variables for the CMake process.
+	Env []string
 }
 
+// RunCmakeBuildOrInstall runs a CMake build or install action.
 func (bp *Builder) RunCmakeBuildOrInstall(opt *RunCmakeBuildOrInstallOptions, outFile string, vfOpt *VerifyFileOptions) {
 	bp.NotNullOrQuit(opt, "opt")
 	bp.NotNullOrQuit(opt.Action, "opt.Action")
@@ -101,10 +113,12 @@ func (bp *Builder) RunCmakeBuildOrInstall(opt *RunCmakeBuildOrInstallOptions, ou
 	bp.VerifyFile(outFile, vfOpt)
 }
 
+// RunCmakeBuild builds the default CMake target.
 func (bp *Builder) RunCmakeBuild() {
 	bp.RunCmakeBuildTarget("")
 }
 
+// RunCmakeBuildTarget builds a named CMake target.
 func (bp *Builder) RunCmakeBuildTarget(target string) {
 	opt := &RunCmakeBuildOrInstallOptions{
 		Action: CmakeActionBuild,
@@ -113,6 +127,7 @@ func (bp *Builder) RunCmakeBuildTarget(target string) {
 	bp.RunCmakeBuildOrInstall(opt, "", nil)
 }
 
+// RunCmakeInstall installs the CMake project and verifies an optional output file.
 func (bp *Builder) RunCmakeInstall(outFile string, vfOpt *VerifyFileOptions) {
 	opt := &RunCmakeBuildOrInstallOptions{
 		Action: CmakeActionInstall,
@@ -120,16 +135,22 @@ func (bp *Builder) RunCmakeInstall(outFile string, vfOpt *VerifyFileOptions) {
 	bp.RunCmakeBuildOrInstall(opt, outFile, vfOpt)
 }
 
+// GetCmakeGenArgsOptions controls CMake argument generation.
 type GetCmakeGenArgsOptions struct {
+	// EnableSystemPath enables the system include and library search paths.
 	EnableSystemPath bool
-	Preset           string
-	CleanBuild       bool
+	// Preset selects a CMake preset name.
+	Preset string
+	// CleanBuild clears the CMake build directory before generation.
+	CleanBuild bool
 }
 
+// GetCmakeGenArgs returns the default CMake generation arguments.
 func (bp *Builder) GetCmakeGenArgs() []string {
 	return bp.GetCmakeGenArgsWithOptions(nil)
 }
 
+// GetCmakeGenArgsWithOptions returns CMake generation arguments with custom options.
 func (bp *Builder) GetCmakeGenArgsWithOptions(opt *GetCmakeGenArgsOptions) []string {
 	if opt == nil {
 		opt = &GetCmakeGenArgsOptions{}
@@ -261,6 +282,7 @@ func (bp *Builder) GetCmakeGenArgsWithOptions(opt *GetCmakeGenArgsOptions) []str
 	return args
 }
 
+// GoToBuildDir changes to the selected CMake or Meson build directory.
 func (bp *Builder) GoToBuildDir() string {
 	buildDir := bp.mustGetBuildDir(false)
 	bp.Shell.CD(buildDir)

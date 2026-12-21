@@ -8,10 +8,12 @@ package util
 **/
 var kuLibTypeCache = make(map[string]string)
 
+// CacheKuLibType records a library type in a build directory.
 func CacheKuLibType(buildDir string, libType string) {
 	kuLibTypeCache[buildDir] = libType
 }
 
+// GetCachedKuLibType retrieves a cached library type and whether it exists.
 func GetCachedKuLibType(buildDir string) (string, bool) {
 	libType, ok := kuLibTypeCache[buildDir]
 	return libType, ok

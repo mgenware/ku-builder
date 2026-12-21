@@ -9,36 +9,52 @@ import (
 	"github.com/mgenware/j9/v3"
 )
 
+// CLIArgs contains parsed command-line build options.
 type CLIArgs struct {
-	SDKs            []SDKEnum
-	Arch            ArchEnum
-	Target          string
-	Action          CLIAction
-	DebugBuild      bool
-	NDK             string
-	CleanBuild      bool
-	SignArg         string
-	PlatformArg     PlatformEnum
+	// SDKs contains the selected SDKs.
+	SDKs []SDKEnum
+	// Arch contains the selected architecture, or is empty for all supported architectures.
+	Arch ArchEnum
+	// Target is the build target name.
+	Target string
+	// Action is the requested CLI action.
+	Action CLIAction
+	// DebugBuild indicates whether to use debug build settings.
+	DebugBuild bool
+	// NDK is the Android NDK version or absolute path.
+	NDK string
+	// CleanBuild indicates whether build directories should be cleaned.
+	CleanBuild bool
+	// SignArg is the signing identity.
+	SignArg string
+	// PlatformArg is the explicitly selected platform.
+	PlatformArg PlatformEnum
+	// HardenedRuntime enables hardened runtime signing.
 	HardenedRuntime bool
-	LibType         LibType
-	NoPull          bool
+	// LibType identifies the library type to build.
+	LibType LibType
+	// NoPull prevents pulling existing git repositories.
+	NoPull bool
 
+	// Options is the CLI options used during parsing.
 	Options *CLIOptions
 }
 
+// CLIAction identifies an action requested from the command line.
 type CLIAction string
 
 const (
-	// Run ./configure
+	// CLIActionConfigure runs ./configure.
 	CLIActionConfigure CLIAction = "configure"
-	// Run make clean
+	// CLIActionClean runs make clean.
 	CLIActionClean CLIAction = "clean"
-	// Run make && make install
+	// CLIActionBuild runs make and make install.
 	CLIActionBuild CLIAction = "build"
-	// Run make
+	// CLIActionMake runs make.
 	CLIActionMake CLIAction = "make"
 )
 
+// SupportedCLIActions contains the CLI actions accepted by the parser.
 var SupportedCLIActions = map[CLIAction]bool{
 	CLIActionConfigure: true,
 	CLIActionClean:     true,
@@ -46,17 +62,27 @@ var SupportedCLIActions = map[CLIAction]bool{
 	CLIActionMake:      true,
 }
 
+// CLIOptions configures command-line parsing and default values.
 type CLIOptions struct {
-	AllowedTargets  []string
+	// AllowedTargets lists valid target names.
+	AllowedTargets []string
+	// DefaultPlatform is used when -platform is omitted.
 	DefaultPlatform PlatformEnum
-	DefaultTarget   string
-	DefaultSDK      SDKEnum
-	DefaultArch     ArchEnum
-	DefaultAction   CLIAction
-	BeforeParseFn   func()
-	AfterParseFn    func(cliArgs *CLIArgs)
+	// DefaultTarget is used when -target is omitted.
+	DefaultTarget string
+	// DefaultSDK is used when -sdk is omitted.
+	DefaultSDK SDKEnum
+	// DefaultArch is used when -arch is omitted.
+	DefaultArch ArchEnum
+	// DefaultAction is used when -action is omitted.
+	DefaultAction CLIAction
+	// BeforeParseFn runs immediately before flag parsing.
+	BeforeParseFn func()
+	// AfterParseFn runs after CLI arguments are resolved.
+	AfterParseFn func(cliArgs *CLIArgs)
 }
 
+// ParseCLIArgs parses command-line flags and returns the resolved build arguments.
 func ParseCLIArgs(opt *CLIOptions) *CLIArgs {
 	if opt == nil {
 		fmt.Printf("CLIOptions is nil\n")
@@ -195,10 +221,12 @@ func ParseCLIArgs(opt *CLIOptions) *CLIArgs {
 	return res
 }
 
+// CreateDefaultTunnel creates a tunnel using the local node and console logger.
 func CreateDefaultTunnel() *j9.Tunnel {
 	return j9.NewTunnel(j9.NewLocalNode(), j9.NewConsoleLogger())
 }
 
+// ParsePlatformString resolves a platform name or shorthand.
 func ParsePlatformString(s string, required bool) PlatformEnum {
 	// Check shorthand first.
 	switch s {

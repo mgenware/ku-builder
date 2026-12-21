@@ -7,6 +7,7 @@ import (
 	"github.com/mgenware/j9/v3"
 )
 
+// RunMakeCleanRaw runs make clean and returns any process error.
 func (bp *Builder) RunMakeCleanRaw() error {
 	env := bp.GetKuBuiltinEnv(false)
 	return bp.BuildEnv.Shell.SpawnRaw(&j9.SpawnOpt{
@@ -16,6 +17,7 @@ func (bp *Builder) RunMakeCleanRaw() error {
 	})
 }
 
+// RunMakeClean runs make clean and exits via panic if it fails.
 func (bp *Builder) RunMakeClean() {
 	err := bp.RunMakeCleanRaw()
 	if err != nil {
@@ -23,6 +25,7 @@ func (bp *Builder) RunMakeClean() {
 	}
 }
 
+// RunMakeWithArgs runs Make with custom spawn options.
 func (bp *Builder) RunMakeWithArgs(opt *j9.SpawnOpt) {
 	if opt == nil {
 		opt = &j9.SpawnOpt{}
@@ -38,10 +41,12 @@ func (bp *Builder) RunMakeWithArgs(opt *j9.SpawnOpt) {
 	bp.BuildEnv.Shell.Spawn(&spawnOpt)
 }
 
+// RunMake builds the project using Make.
 func (bp *Builder) RunMake() {
 	bp.RunMakeWithArgs(nil)
 }
 
+// RunMakeInstall runs make install and verifies an optional output file.
 func (bp *Builder) RunMakeInstall(outFile string, vfOpt *VerifyFileOptions) {
 	env := bp.GetKuBuiltinEnv(false)
 	bp.prepareInstall()

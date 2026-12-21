@@ -4,13 +4,13 @@ import (
 	"github.com/mgenware/ku-builder/xcbuild"
 )
 
-const kTarget = "libogg"
+const target = "libogg"
 
 func main() {
 	opt := &xcbuild.XCBuildOptions{
-		DefaultTarget: kTarget,
+		DefaultTarget: target,
 		GetModuleMapTargets: func(ctx *xcbuild.XCContext) []string {
-			return []string{kTarget}
+			return []string{target}
 		},
 	}
 

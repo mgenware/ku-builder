@@ -10,6 +10,7 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
+// RepoInfo describes how to locate and prepare a source repository.
 type RepoInfo struct {
 	// URL of the git repo.
 	Url string
@@ -38,7 +39,7 @@ type RepoInfo struct {
 
 var repoPulled = make(map[string]bool)
 
-// Clones the repo if needed and goes to the repo directory. Returns the repo source directory.
+// CloneAndGotoRepoSource clones the repository if needed and changes to the source directory.
 func (bp *Builder) CloneAndGotoRepoSource() string {
 	repoRootDir := bp.cloneAndGotoRepoRoot()
 
@@ -148,6 +149,7 @@ func (bp *Builder) cloneAndGotoRepoRoot() string {
 	return repoDir
 }
 
+// GetRepoRootDir returns the resolved repository root directory.
 func (bp *Builder) GetRepoRootDir() string {
 	return bp.repoRootDir
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
+// Build creates XCFramework and framework outputs from a build configuration.
 func Build(opt *XCBuildOptions) {
 	if opt == nil {
 		fmt.Println("No options provided")
@@ -264,9 +265,9 @@ func Build(opt *XCBuildOptions) {
 
 			// Sign the framework.
 			if cliArgs.SignArg != "" {
-				signType := kCodeSignTypeIosFramework
+				signType := codeSignTypeIosFramework
 				if isMacos {
-					signType = kCodeSignTypeMacFramework
+					signType = codeSignTypeMacFramework
 				}
 				codeSign(shell, fwBinPath, cliArgs.SignArg, signType)
 			}
@@ -320,25 +321,26 @@ func Build(opt *XCBuildOptions) {
 	if cliArgs.SignArg != "" {
 		shell.Log(j9.LogLevelWarning, "Signing xcframeworks")
 		for _, xc := range xcList {
-			codeSign(shell, xc, cliArgs.SignArg, kCodeSignTypeXCFramework)
+			codeSign(shell, xc, cliArgs.SignArg, codeSignTypeXCFramework)
 		}
 	}
 
 	shell.Log(j9.LogLevelInfo, "🚕 XC build completed")
 }
 
+// CodeSignType identifies the signing layout for an XCFramework product.
 type CodeSignType string
 
 const (
-	kCodeSignTypeXCFramework  CodeSignType = "xcframework"
-	kCodeSignTypeIosFramework CodeSignType = "ios_framework"
-	kCodeSignTypeMacFramework CodeSignType = "mac_framework"
+	codeSignTypeXCFramework  CodeSignType = "xcframework"
+	codeSignTypeIosFramework CodeSignType = "ios_framework"
+	codeSignTypeMacFramework CodeSignType = "mac_framework"
 )
 
 func codeSign(shell *ku.Shell, path string, signIdentity string, signType CodeSignType) {
 	cliArgs := shell.Args
 	args := []string{"--force", "--timestamp", "-s", signIdentity}
-	if signType == kCodeSignTypeMacFramework && cliArgs.HardenedRuntime {
+	if signType == codeSignTypeMacFramework && cliArgs.HardenedRuntime {
 		args = append(args, "--options", "runtime")
 	}
 	args = append(args, path)

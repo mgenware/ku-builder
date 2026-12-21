@@ -5,30 +5,42 @@ import (
 	"github.com/mgenware/ku-builder"
 )
 
+// XCContext contains shared CLI and shell state for XCFramework builds.
 type XCContext struct {
+	// CLIArgs contains parsed command-line arguments.
 	CLIArgs *ku.CLIArgs
-	Tunnel  *j9.Tunnel
-	Target  string
+	// Tunnel provides process and shell operations.
+	Tunnel *j9.Tunnel
+	// Target is the selected build target.
+	Target string
 }
 
+// XCDylibContext contains a dynamic library build context and target SDK.
 type XCDylibContext struct {
+	// XCCtx is the parent XCFramework build context.
 	XCCtx *XCContext
-	Info  *XCDylibInfo
-	SDK   ku.SDKEnum
+	// Info describes the dynamic library.
+	Info *XCDylibInfo
+	// SDK is the target SDK.
+	SDK ku.SDKEnum
 }
 
+// XCBuildOptions configures an XCFramework build.
 type XCBuildOptions struct {
 	// The fallback target if -target is not provided in CLI args.
 	DefaultTarget string
 
 	// The allowed targets for CLI args.
 	AllowedTargets []string
-	LibNames       []string
+	// LibNames contains library names included in the XCFramework.
+	LibNames []string
 
 	// K: lib name. V: header relative path.
 	LibHeaderPathMap map[string]string
 
-	GetModuleMapTargets      func(ctx *XCContext) []string
+	// GetModuleMapTargets returns targets that should receive module maps.
+	GetModuleMapTargets func(ctx *XCContext) []string
+	// GetDylibModuleMapContent returns module map content for a dynamic library.
 	GetDylibModuleMapContent func(ctx *XCDylibContext) string
 
 	// An optional subdirectory under lib/ to search for dylibs.
@@ -42,6 +54,7 @@ type XCBuildOptions struct {
 	AggressiveDepRpathUpdates bool
 }
 
+// XCDylibInfo describes a dynamic library name and file name.
 type XCDylibInfo struct {
 	// Can be either a lib name or ffapp (ffprobe).
 	// Example: libavformat
@@ -51,6 +64,7 @@ type XCDylibInfo struct {
 }
 
 type iFrameworkInfo struct {
+	// LibInfo identifies the library packaged in the framework.
 	LibInfo XCDylibInfo
 	// Example: sdk-iphoneos/framework/ffprobe/libavformat.framework
 	Path string
@@ -61,5 +75,6 @@ type iFrameworkInfo struct {
 	// Example: sdk-iphoneos/arm64/ffprobe/lib/libavformat.dylib
 	// Could be multiple if fat.
 	SourceDylibPaths []string
-	IsFat            bool
+	// IsFat reports whether the library has multiple architectures.
+	IsFat bool
 }

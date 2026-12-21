@@ -10,8 +10,11 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
+// AutoCleanTarget identifies directories cleaned automatically between build loop iterations.
+// AutoCleanTarget identifies directories cleaned automatically between build loop iterations.
 type AutoCleanTarget int
 
+// Supported automatic clean targets.
 const (
 	AutoCleanAll AutoCleanTarget = iota
 	AutoCleanOutDir
@@ -19,6 +22,7 @@ const (
 	AutoCleanNone
 )
 
+// StartEnvLoopOptions configures the environment build loop.
 type StartEnvLoopOptions struct {
 	// The main function to execute for each SDK/arch combination.
 	LoopFn func(*BuildEnv)
@@ -30,6 +34,7 @@ type StartEnvLoopOptions struct {
 	AutoClean AutoCleanTarget
 }
 
+// StartEnvLoopWithOptions parses CLI arguments and runs the build loop for all selected SDK and architecture combinations.
 func StartEnvLoopWithOptions(cliOpt *CLIOptions, opt *StartEnvLoopOptions) {
 	if opt == nil || opt.LoopFn == nil {
 		panic("StartEnvLoopWithOptions: LoopFn is required")
@@ -86,17 +91,20 @@ func cleanBuildDirs(env *BuildEnv, autoClean AutoCleanTarget) {
 	}
 }
 
+// StartEnvLoop parses CLI arguments and runs a function once for each selected SDK and architecture combination.
 func StartEnvLoop(cliOpt *CLIOptions, fn func(*BuildEnv)) {
 	StartEnvLoopWithOptions(cliOpt, &StartEnvLoopOptions{
 		LoopFn: fn,
 	})
 }
 
+// GetTargetDistDir returns the distribution directory under a target directory.
 func GetTargetDistDir(targetDir string) string {
 	distDir := filepath.Join(targetDir, DistDirName)
 	return distDir
 }
 
+// CopyJNILibs copies Android JNI libraries and headers using paths derived from the CLI arguments.
 func CopyJNILibs(shell *Shell, libFileNames []string, headerFileNames []string) {
 	cliArgs := shell.Args
 	target := cliArgs.Target
@@ -119,17 +127,27 @@ func CopyJNILibs(shell *Shell, libFileNames []string, headerFileNames []string) 
 	})
 }
 
+// CopyJNILibsOptions configures JNI library and header copying.
 type CopyJNILibsOptions struct {
-	Shell           *Shell
-	DstLibsDir      string
-	DstIncludeDir   string
-	LibFileNames    []string
+	// Shell provides command logging and execution.
+	Shell *Shell
+	// DstLibsDir receives architecture-specific shared libraries.
+	DstLibsDir string
+	// DstIncludeDir receives copied headers.
+	DstIncludeDir string
+	// LibFileNames lists shared libraries to copy.
+	LibFileNames []string
+	// HeaderFileNames lists headers or header directories to copy.
 	HeaderFileNames []string
-	Target          string
-	Debug           bool
-	KuDeploy        bool
+	// Target is the source target name.
+	Target string
+	// Debug selects debug build paths.
+	Debug bool
+	// KuDeploy enables deployment logging.
+	KuDeploy bool
 }
 
+// CopyJNILibsCore copies JNI libraries and headers according to explicit options.
 func CopyJNILibsCore(opt *CopyJNILibsOptions) {
 	if opt == nil {
 		panic("CopyJNILibsCore: options cannot be nil")
@@ -201,6 +219,7 @@ func CopyJNILibsCore(opt *CopyJNILibsOptions) {
 	}
 }
 
+// CPToDirByForce copies a file or directory to a destination, replacing existing content.
 func CPToDirByForce(shell *Shell, src string, isSrcDir bool, dstDir string) {
 	if !strings.HasSuffix(dstDir, "/") {
 		dstDir += "/"

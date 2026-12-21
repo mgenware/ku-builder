@@ -10,6 +10,7 @@ var repo = &ku.RepoInfo{
 	Tag:  "v1.3.2",
 }
 
+// BuildZlib builds zlib for the environment.
 func BuildZlib(be *ku.BuildEnv) {
 	p := ku.NewCMakeProject(repo, be, ku.LibTypeStatic)
 	p.Init(nil)

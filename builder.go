@@ -7,15 +7,21 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
+// Builder provides build-system operations for a repository and build environment.
 type Builder struct {
-	Repo     *RepoInfo
+	// Repo describes the source repository.
+	Repo *RepoInfo
+	// BuildEnv contains resolved paths and target configuration.
 	BuildEnv *BuildEnv
 
+	// LibType identifies the library type being built.
 	LibType LibType
 
 	// For convenience.
-	Shell   *Shell
-	OS      *OSEnv
+	Shell *Shell
+	// OS contains platform and toolchain operations.
+	OS *OSEnv
+	// CLIArgs contains the resolved command-line arguments.
 	CLIArgs *CLIArgs
 
 	repoRootDir string
@@ -25,6 +31,7 @@ type Builder struct {
 	distBuild bool
 }
 
+// NewBuilder creates a Builder for a repository and build environment.
 func NewBuilder(repo *RepoInfo, buildEnv *BuildEnv, libType LibType) *Builder {
 	return &Builder{
 		Repo:        repo,
@@ -96,7 +103,7 @@ func (bp *Builder) getVerifyFilePath(outFile string, libType LibType) string {
 	return filepath.Join(libDir, outFile+bp.OS.LibTypeExt(libType))
 }
 
-// `setup` indicates if it is called in the setup phase (e.g. Cmake generate or Meson setup).
+// GetKuBuiltinEnv returns ku-builder environment variables for a build or setup phase.
 func (bp *Builder) GetKuBuiltinEnv(setup bool) []string {
 	be := bp.BuildEnv
 	e := be.OSEnv
@@ -138,8 +145,7 @@ func (bp *Builder) GetKuBuiltinEnv(setup bool) []string {
 	return env
 }
 
-// Unlike GetKuBuiltinEnv, this function returns the environment variables that should be set based on build systems.
-// e.g. for Cmake, we should pass them as CLI params like '-D<VAR>=<VALUE>'. But for meson or make, we can set them as environment variables directly.
+// GetCoreSetupEnv returns build-system-independent setup environment variables.
 func (bp *Builder) GetCoreSetupEnv() []string {
 	be := bp.BuildEnv
 	e := be.OSEnv
@@ -158,6 +164,7 @@ func (bp *Builder) GetCoreSetupEnv() []string {
 	return env
 }
 
+// NotNullOrQuit exits through the shell when a required value is nil.
 func (bp *Builder) NotNullOrQuit(v interface{}, name string) {
 	if v == nil {
 		bp.BuildEnv.Shell.Quit(fmt.Sprintf("%s should not be nil", name))
@@ -182,7 +189,7 @@ func (bp *Builder) mustGetBuildDir(cleanBuild bool) string {
 	return bp.buildDir
 }
 
-// Could be empty for non-CMake or non-Meson projects.
+// GetBuildDir returns the current build directory, if one has been selected.
 func (bp *Builder) GetBuildDir() string {
 	return bp.buildDir
 }

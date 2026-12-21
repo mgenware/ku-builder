@@ -10,6 +10,7 @@ var repo = &ku.RepoInfo{
 	Tag:  "v1.6.50",
 }
 
+// BuildPng builds libpng for the environment.
 func BuildPng(be *ku.BuildEnv) {
 	p := ku.NewCMakeProject(repo, be, ku.LibTypeStatic)
 	p.Init(&ku.ProjectInitOptions{

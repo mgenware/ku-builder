@@ -2,13 +2,18 @@ package ku
 
 import "strings"
 
+// GetCompilerFlagsOptions controls compiler flag generation.
 type GetCompilerFlagsOptions struct {
-	LD          bool
+	// LD indicates linker-specific flag generation.
+	LD bool
+	// DisableArch prevents architecture flags from being added.
 	DisableArch bool
 
+	// ExtraFlags are appended to the generated flags.
 	ExtraFlags []string
 }
 
+// GetCompilerFlagsList returns compiler flags as a list.
 func (bp *Builder) GetCompilerFlagsList(opt *GetCompilerFlagsOptions) []string {
 	if opt == nil {
 		opt = &GetCompilerFlagsOptions{}
@@ -51,10 +56,12 @@ func (bp *Builder) GetCompilerFlagsList(opt *GetCompilerFlagsOptions) []string {
 	return args
 }
 
+// GetCompilerFlagsString returns compiler flags joined with spaces.
 func (bp *Builder) GetCompilerFlagsString(opt *GetCompilerFlagsOptions) string {
 	return strings.Join(bp.GetCompilerFlagsList(opt), " ")
 }
 
+// GetToolchainEnvOptions controls Make toolchain environment generation.
 type GetToolchainEnvOptions struct {
 	// When true, override CFLAGS, CXXFLAGS, LDFLAGS.
 	// Useful for make projects using `./configure`.
@@ -64,14 +71,18 @@ type GetToolchainEnvOptions struct {
 	// For Meson projects, these flags are passed via cross file, so this option is not needed.
 	MakeOnlySetCompilerFlags bool
 
+	// MakeOnlyExtraCAndCXXFlags contains extra C and C++ compiler flags for Make.
 	MakeOnlyExtraCAndCXXFlags []string
-	MakeOnlyExtraLDFlags      []string
+	// MakeOnlyExtraLDFlags contains extra linker flags for Make.
+	MakeOnlyExtraLDFlags []string
 }
 
+// GetToolchainPathMap returns toolchain variable and executable path pairs.
 func (bp *Builder) GetToolchainPathMap(buildSys BuildSystemEnum) [][]string {
 	return bp.GetToolchainPathMapWithOptions(buildSys)
 }
 
+// GetToolchainPathMapWithOptions returns toolchain variable and executable path pairs with build-system-specific names.
 func (bp *Builder) GetToolchainPathMapWithOptions(buildSys BuildSystemEnum) [][]string {
 	env := bp.OS
 
@@ -153,8 +164,7 @@ func (bp *Builder) GetToolchainPathMapWithOptions(buildSys BuildSystemEnum) [][]
 	return list
 }
 
-// Returns environment variables for make project compiler configuration.
-// This includes CC, CXX, LD, and optionally CFLAGS, CXXFLAGS, LDFLAGS (when OverrideCompilerFlags is true).
+// GetMakeToolchainEnv returns Make compiler and linker environment variables.
 func (bp *Builder) GetMakeToolchainEnv(opt *GetToolchainEnvOptions) []string {
 	if opt == nil {
 		opt = &GetToolchainEnvOptions{}

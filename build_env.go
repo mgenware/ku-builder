@@ -9,8 +9,11 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
+// BuildEnv contains resolved SDK, architecture, target, output, and temporary paths.
 type BuildEnv struct {
+	// Shell provides command and logging operations.
 	Shell *Shell
+	// OSEnv contains the selected SDK and architecture.
 	OSEnv *OSEnv
 
 	// Returns Shell.Args.
@@ -52,10 +55,13 @@ type BuildEnv struct {
 	// TmpDir = ${TargetDir}/tmp
 	TmpDir string
 
-	TmpBuildDir     string
+	// TmpBuildDir is the temporary build directory.
+	TmpBuildDir string
+	// TmpCrossfileDir is the temporary cross-file directory.
 	TmpCrossfileDir string
 }
 
+// NewBuildEnv creates a BuildEnv from a shell and operating-system environment.
 func NewBuildEnv(shell *Shell, env *OSEnv) *BuildEnv {
 	cliArgs := shell.Args
 
@@ -118,6 +124,7 @@ func (be *BuildEnv) CreateTmpPatchDir() string {
 	return dir
 }
 
+// LogSummary logs the target SDK and architecture being built.
 func (be *BuildEnv) LogSummary() {
 	shell := be.Shell
 	cliArgs := shell.Args
@@ -126,9 +133,12 @@ func (be *BuildEnv) LogSummary() {
 	shell.Log(j9.LogLevelWarning, "Building target: "+cliArgs.Target+"-"+string(osEnv.SDK)+"-"+string(osEnv.Arch))
 }
 
+// VerifyFileOptions controls post-build file verification.
 type VerifyFileOptions struct {
 	// Verify a dynamic library even when the builder's library type is static.
-	Dylib                 bool
+	Dylib bool
+	// SkipDarwinSDKVerCheck disables minimum SDK version verification on Darwin.
 	SkipDarwinSDKVerCheck bool
-	DarwinSDKVer          string
+	// DarwinSDKVer overrides the minimum Darwin SDK version used during verification.
+	DarwinSDKVer string
 }

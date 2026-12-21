@@ -11,16 +11,20 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
+// GetMesonSetupArgsOptions controls Meson setup argument generation.
 type GetMesonSetupArgsOptions struct {
 	// If true, run `meson configure` instead of `meson setup`.
-	Configure  bool
+	Configure bool
+	// CleanBuild clears the Meson build directory before setup.
 	CleanBuild bool
 }
 
+// GetMesonSetupArgs returns the default Meson setup arguments.
 func (bp *Builder) GetMesonSetupArgs() []string {
 	return bp.GetMesonSetupArgsWithOptions(nil)
 }
 
+// GetMesonSetupArgsWithOptions returns Meson setup arguments with custom options.
 func (bp *Builder) GetMesonSetupArgsWithOptions(opt *GetMesonSetupArgsOptions) []string {
 	if opt == nil {
 		opt = &GetMesonSetupArgsOptions{}
@@ -72,11 +76,15 @@ func (bp *Builder) GetMesonSetupArgsWithOptions(opt *GetMesonSetupArgsOptions) [
 	return args
 }
 
+// RunMesonSetupOptions configures Meson setup.
 type RunMesonSetupOptions struct {
+	// Args contains Meson command-line arguments.
 	Args []string
-	Env  []string
+	// Env contains environment variables for the Meson process.
+	Env []string
 }
 
+// RunMesonSetup runs Meson setup or configure.
 func (bp *Builder) RunMesonSetup(opt *RunMesonSetupOptions) {
 	bp.NotNullOrQuit(opt, "opt")
 
@@ -91,22 +99,30 @@ func (bp *Builder) RunMesonSetup(opt *RunMesonSetupOptions) {
 	})
 }
 
+// MesonActionType identifies a Meson compile or install action.
+// MesonActionType identifies a Meson compile or install action.
 type MesonActionType string
 
+// Supported Meson action values.
 const (
 	MesonActionCompile MesonActionType = "compile"
 	MesonActionInstall MesonActionType = "install"
 )
 
+// RunMesonBuildOrInstallOptions configures a Meson compile or install operation.
 type RunMesonBuildOrInstallOptions struct {
 	// Required.
 	Action MesonActionType
 
-	Target    string
+	// Target selects a Meson target.
+	Target string
+	// ExtraArgs contains additional Meson arguments.
 	ExtraArgs []string
-	Env       []string
+	// Env contains environment variables for the Meson process.
+	Env []string
 }
 
+// RunMesonBuildOrInstall runs a Meson compile or install action.
 func (bp *Builder) RunMesonBuildOrInstall(opt *RunMesonBuildOrInstallOptions, outFile string, vfOpt *VerifyFileOptions) {
 	bp.NotNullOrQuit(opt, "opt")
 	bp.NotNullOrQuit(opt.Action, "opt.Action")
@@ -157,10 +173,12 @@ func (bp *Builder) RunMesonBuildOrInstall(opt *RunMesonBuildOrInstallOptions, ou
 	bp.VerifyFile(outFile, vfOpt)
 }
 
+// RunMesonCompile compiles the default Meson target.
 func (bp *Builder) RunMesonCompile() {
 	bp.RunMesonCompileTarget("")
 }
 
+// RunMesonCompileTarget compiles a named Meson target.
 func (bp *Builder) RunMesonCompileTarget(target string) {
 	opt := &RunMesonBuildOrInstallOptions{
 		Action: MesonActionCompile,
@@ -169,6 +187,7 @@ func (bp *Builder) RunMesonCompileTarget(target string) {
 	bp.RunMesonBuildOrInstall(opt, "", nil)
 }
 
+// RunMesonInstall installs the Meson project and verifies an optional output file.
 func (bp *Builder) RunMesonInstall(outFile string, vfOpt *VerifyFileOptions) {
 	opt := &RunMesonBuildOrInstallOptions{
 		Action: MesonActionInstall,

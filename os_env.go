@@ -13,15 +13,18 @@ import (
 
 var gStringCache = util.NewStringCache()
 
-// OSEnv = SDK + Arch.
+// OSEnv represents an SDK and architecture combination.
 type OSEnv struct {
-	SDK  SDKEnum
+	// SDK is the selected SDK.
+	SDK SDKEnum
+	// Arch is the selected architecture.
 	Arch ArchEnum
 
 	shell       *Shell
 	stringCache *util.StringCache
 }
 
+// NewOSEnv creates an operating-system environment for a shell, SDK, and architecture.
 func NewOSEnv(shell *Shell, sdk SDKEnum, arch ArchEnum) *OSEnv {
 	return &OSEnv{
 		shell:       shell,
@@ -31,18 +34,22 @@ func NewOSEnv(shell *Shell, sdk SDKEnum, arch ArchEnum) *OSEnv {
 	}
 }
 
+// IsIosPlatform reports whether the SDK targets iOS or the iOS simulator.
 func (e *OSEnv) IsIosPlatform() bool {
 	return e.SDK == SDKIos || e.SDK == SDKIosSimulator
 }
 
+// IsDarwinPlatform reports whether the SDK targets macOS or iOS.
 func (e *OSEnv) IsDarwinPlatform() bool {
 	return e.SDK == SDKMacos || e.IsIosPlatform()
 }
 
+// IsAndroidPlatform reports whether the SDK targets Android.
 func (e *OSEnv) IsAndroidPlatform() bool {
 	return e.SDK == SDKAndroid
 }
 
+// GetSDKRootPath returns the root directory of the selected SDK.
 func (e *OSEnv) GetSDKRootPath() string {
 	return e.cachedString("sdk-root", func() string {
 		return io2.DirectoryMustExist(e.fetchSDKRootPath())
@@ -64,6 +71,7 @@ func (e *OSEnv) fetchSDKRootPath() string {
 	panic("unreachable")
 }
 
+// GetCCPath returns the C compiler executable path.
 func (e *OSEnv) GetCCPath() string {
 	return e.cachedString("cc", e.fetchCCPath)
 }
@@ -79,10 +87,12 @@ func (e *OSEnv) fetchCCPath() string {
 	panic("unreachable")
 }
 
+// RunXcodeFindCached locates an Xcode tool and caches its result.
 func (e *OSEnv) RunXcodeFindCached(name string) string {
 	return e.shell.ShellCached("xcodebuild -find " + name)
 }
 
+// GetCXXPath returns the C++ compiler executable path.
 func (e *OSEnv) GetCXXPath() string {
 	return e.cachedString("cxx", e.fetchCXXPath)
 }
@@ -98,22 +108,27 @@ func (e *OSEnv) fetchCXXPath() string {
 	panic("unreachable")
 }
 
+// GetLDPath returns the linker executable path.
 func (e *OSEnv) GetLDPath() string {
 	return e.cachedString("ld", e.fetchLDPath)
 }
 
+// GetSDKArchString returns the SDK and architecture in a combined string.
 func (e *OSEnv) GetSDKArchString() string {
 	return string(e.SDK) + "-" + string(e.Arch)
 }
 
+// GetPkgConfigPath returns the pkg-config executable path.
 func (e *OSEnv) GetPkgConfigPath() string {
 	return e.GetWhichExe("pkg-config")
 }
 
+// GetMakePath returns the Make executable path.
 func (e *OSEnv) GetMakePath() string {
 	return e.GetWhichExe("make")
 }
 
+// GetWhichExe returns the executable path for a command name.
 func (e *OSEnv) GetWhichExe(name string) string {
 	return e.shell.ShellCached("which " + name)
 }
@@ -129,6 +144,7 @@ func (e *OSEnv) fetchLDPath() string {
 	panic("unreachable")
 }
 
+// GetAndroidSDKPath returns the Android SDK directory.
 func (e *OSEnv) GetAndroidSDKPath() string {
 	if e.IsAndroidPlatform() {
 		return globalCachedString("android_sdk", func() string {
@@ -148,6 +164,7 @@ func (e *OSEnv) GetAndroidSDKPath() string {
 	panic("unreachable")
 }
 
+// GetNDKPath returns the Android NDK directory.
 func (e *OSEnv) GetNDKPath() string {
 	if e.IsAndroidPlatform() {
 		return globalCachedString("ndk-path", func() string {
@@ -168,6 +185,7 @@ func (e *OSEnv) GetNDKPath() string {
 	panic("unreachable")
 }
 
+// GetNDKCmakeToolchainFile returns the Android NDK CMake toolchain file.
 func (e *OSEnv) GetNDKCmakeToolchainFile() string {
 	if e.IsAndroidPlatform() {
 		return globalCachedString("ndk_cmake_toolchain", func() string {
@@ -180,6 +198,7 @@ func (e *OSEnv) GetNDKCmakeToolchainFile() string {
 	panic("unreachable")
 }
 
+// LibTypeExt returns the platform-specific library file extension.
 func (e *OSEnv) LibTypeExt(libType LibType) string {
 	if libType == LibTypeStatic {
 		return ".a"
@@ -202,6 +221,7 @@ func (e *OSEnv) getNDKToolchainRootPath() string {
 	})
 }
 
+// GetNDKToolchainBinPath returns a tool path from the Android NDK toolchain.
 func (e *OSEnv) GetNDKToolchainBinPath(name string) string {
 	return globalCachedString("ndk-toolchain-bin-"+name, func() string {
 		path := filepath.Join(e.getNDKToolchainRootPath(), "bin", name)
@@ -209,6 +229,7 @@ func (e *OSEnv) GetNDKToolchainBinPath(name string) string {
 	})
 }
 
+// StripFile strips symbols from a library and writes the result to dst.
 func (e *OSEnv) StripFile(src, dst string) {
 	var stripBin string
 	var args []string
@@ -233,6 +254,8 @@ func (e *OSEnv) getNDKClangPath(cpp bool) string {
 	return e.GetNDKToolchainBinPath(binName)
 }
 
+// ThrowUnsupportedError exits with an unsupported SDK or architecture error.
+//
 //go:noreturn
 func (e *OSEnv) ThrowUnsupportedError() error {
 	e.shell.Quit(fmt.Sprintf("unsupported environment. SDK: %s, Arch: %s", e.SDK, e.Arch))
@@ -275,6 +298,7 @@ func (e *OSEnv) readAndroidLibArch(file string) ArchEnum {
 	}
 }
 
+// VerifyFileArch verifies that a library targets the selected architecture.
 func (e *OSEnv) VerifyFileArch(libType LibType, file string) {
 	logger := e.shell.Logger()
 
@@ -294,6 +318,7 @@ func (e *OSEnv) VerifyFileArch(libType LibType, file string) {
 	}
 }
 
+// GetDarwinClangTargetTriple returns the Clang target triple for the current Darwin SDK.
 func (e *OSEnv) GetDarwinClangTargetTriple() string {
 	if !e.IsDarwinPlatform() {
 		e.ThrowUnsupportedError()
@@ -311,6 +336,7 @@ func (e *OSEnv) GetDarwinClangTargetTriple() string {
 	panic("unreachable")
 }
 
+// VerifyDarwinStaticLibSDK verifies a static library's platform and minimum SDK version.
 func (e *OSEnv) VerifyDarwinStaticLibSDK(file string, minSDKVer string, sdk SDKEnum) {
 	if !e.IsDarwinPlatform() {
 		e.ThrowUnsupportedError()
@@ -368,6 +394,7 @@ func (e *OSEnv) VerifyDarwinStaticLibSDK(file string, minSDKVer string, sdk SDKE
 	}
 }
 
+// MinDarwinSDKVer returns the minimum SDK version for the selected Darwin SDK.
 func (e *OSEnv) MinDarwinSDKVer() string {
 	switch e.SDK {
 	case SDKMacos:
@@ -381,6 +408,7 @@ func (e *OSEnv) MinDarwinSDKVer() string {
 	panic("unreachable")
 }
 
+// GetAutoconfHost returns the autoconf host triplet for the selected platform.
 func (e *OSEnv) GetAutoconfHost() string {
 	switch e.SDK {
 	case SDKIos:
@@ -407,6 +435,7 @@ func (e *OSEnv) GetAutoconfHost() string {
 	return ""
 }
 
+// MustGetAutoconfHost returns the autoconf host triplet or exits if unsupported.
 func (e *OSEnv) MustGetAutoconfHost() string {
 	host := e.GetAutoconfHost()
 	if host == "" {
