@@ -24,6 +24,34 @@ func TestBuildEnvDistPathsAreLazy(t *testing.T) {
 	}
 }
 
+func TestCreateTmpPatchDir(t *testing.T) {
+	be := &BuildEnv{TmpDir: filepath.Join(t.TempDir(), "tmp")}
+	want := filepath.Join(be.TmpDir, "patch")
+	if got := be.CreateTmpPatchDir(); got != want {
+		t.Fatalf("got patch directory %q, want %q", got, want)
+	}
+	marker := filepath.Join(want, "marker")
+	writeTestFile(t, marker, "existing", 0644)
+
+	if got := be.CreateTmpPatchDir(); got != want {
+		t.Fatalf("got patch directory %q on second call, want %q", got, want)
+	}
+	if data, err := os.ReadFile(marker); err != nil || string(data) != "existing" {
+		t.Fatalf("existing patch directory contents changed: %q, %v", data, err)
+	}
+}
+
+func TestCreateTmpPatchDirFailure(t *testing.T) {
+	be := &BuildEnv{TmpDir: t.TempDir()}
+	writeTestFile(t, filepath.Join(be.TmpDir, "patch"), "not a directory", 0644)
+	defer func() {
+		if recover() == nil {
+			t.Error("expected directory creation to fail")
+		}
+	}()
+	be.CreateTmpPatchDir()
+}
+
 func TestCleanBuildDirs(t *testing.T) {
 	for _, tc := range []struct {
 		name        string

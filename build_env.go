@@ -111,6 +111,13 @@ func NewBuildEnv(shell *Shell, env *OSEnv) *BuildEnv {
 	return ctx
 }
 
+// CreateTmpPatchDir creates and returns the temporary patch directory.
+func (be *BuildEnv) CreateTmpPatchDir() string {
+	dir := filepath.Join(be.TmpDir, "patch")
+	io2.Mkdirp(dir)
+	return dir
+}
+
 func (be *BuildEnv) LogSummary() {
 	shell := be.Shell
 	cliArgs := shell.Args

@@ -120,6 +120,9 @@ and toolchain information. For custom build steps, use `Project.CoreBuilder()`
 and the builder helpers. Direct verification uses `Builder.VerifyFile` with the
 same defaults and options as `Install`.
 
+`BuildEnv.CreateTmpPatchDir()` creates and returns `tmp/patch` for temporary
+patches or build overrides. Repeated calls preserve its contents.
+
 ### Output and distribution directories
 
 By default, builds use `BuildEnv.OutDir` (`out`) for installed files, including
