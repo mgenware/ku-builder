@@ -12,28 +12,27 @@ import (
 
 // RepoInfo describes how to locate and prepare a source repository.
 type RepoInfo struct {
-	// URL of the git repo.
+	// Names the URL of the git repository.
 	Url string
-	// Name of the repo, used to create the repo directory.
+	// Names the repository and its checkout directory.
 	Name string
-	// If set, use the local directory instead of cloning. The directory should already exist.
+	// Uses this existing local directory instead of cloning when set.
 	LocalRepoDir string
 
-	// If set, clone the repo and checkout the tag.
+	// Checks out this tag after cloning when set.
 	Tag string
-	// If set, clone the repo and checkout the commit.
+	// Checks out this commit after cloning when set.
 	Commit string
-	// If set, clone the repo and checkout the branch.
+	// Checks out this branch after cloning when set.
 	Branch string
 
-	// The archive file name (without extension) of the URL. If set, download the archive and extract it. The URL should point to an archive file (e.g. .tar.gz, .zip).
+	// Downloads and extracts Url as an archive under this name when set.
 	UrlArchiveName string
 
-	// If set, run these commands after checking out the repo.
+	// Runs these commands after checking out the repository when set.
 	PostCheckoutCommands [][]string
 
-	// If set, go to this subdirectory after setting up the repo. The path is relative to the repo root.
-	// Some repos have the source code in a subdirectory instead of the repo root.
+	// Selects source subdirectories relative to the repository root when set.
 	SourceSubDir []string
 }
 

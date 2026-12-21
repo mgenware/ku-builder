@@ -8,29 +8,29 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
-// ProjectInitOptions configures project setup and build-system-specific options.
+// Configures project setup and build-system-specific options.
 type ProjectInitOptions struct {
-	// Args contains build-system-specific setup arguments.
+	// Contains build-system-specific setup arguments.
 	Args []string
-	// Env contains setup environment variables.
+	// Contains setup environment variables.
 	Env []string
 
-	// Install binaries, libraries, and headers to dist.
+	// Installs binaries, libraries, and headers to dist.
 	DistBuild bool
 
-	// Cmake options.
+	// Controls CMake setup argument generation.
 	GetCmakeSetupArgsOptions *GetCmakeGenArgsOptions
-	// RunCmakeSetupOptions configures CMake setup process arguments and environment.
+	// Configures CMake setup process arguments and environment.
 	RunCmakeSetupOptions *RunCmakeGenOptions
 
-	// Meson options.
+	// Controls Meson setup argument generation.
 	GetMesonSetupArgsOptions *GetMesonSetupArgsOptions
-	// RunMesonSetupOptions configures Meson setup process arguments and environment.
+	// Configures Meson setup process arguments and environment.
 	RunMesonSetupOptions *RunMesonSetupOptions
 
-	// Make options.
+	// Configures extra Make compiler and preprocessor flags.
 	MakeExtraCAndCXXFlags []string
-	// MakeExtraLDFlags contains extra Make linker flags.
+	// Contains extra Make linker flags.
 	MakeExtraLDFlags []string
 }
 

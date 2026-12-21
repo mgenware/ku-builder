@@ -13,9 +13,9 @@ import (
 
 // GetMesonSetupArgsOptions controls Meson setup argument generation.
 type GetMesonSetupArgsOptions struct {
-	// If true, run `meson configure` instead of `meson setup`.
+	// Runs `meson configure` instead of `meson setup` when true.
 	Configure bool
-	// CleanBuild clears the Meson build directory before setup.
+	// Clears the Meson build directory before setup.
 	CleanBuild bool
 }
 
@@ -78,9 +78,9 @@ func (bp *Builder) GetMesonSetupArgsWithOptions(opt *GetMesonSetupArgsOptions) [
 
 // RunMesonSetupOptions configures Meson setup.
 type RunMesonSetupOptions struct {
-	// Args contains Meson command-line arguments.
+	// Contains Meson command-line arguments.
 	Args []string
-	// Env contains environment variables for the Meson process.
+	// Contains environment variables for the Meson process.
 	Env []string
 }
 
@@ -99,26 +99,27 @@ func (bp *Builder) RunMesonSetup(opt *RunMesonSetupOptions) {
 	})
 }
 
-// MesonActionType identifies a Meson compile or install action.
-// MesonActionType identifies a Meson compile or install action.
+// Identifies a Meson compile or install action.
 type MesonActionType string
 
 // Supported Meson action values.
 const (
+	// Compiles a Meson target.
 	MesonActionCompile MesonActionType = "compile"
+	// Installs a Meson project.
 	MesonActionInstall MesonActionType = "install"
 )
 
 // RunMesonBuildOrInstallOptions configures a Meson compile or install operation.
 type RunMesonBuildOrInstallOptions struct {
-	// Required.
+	// Identifies the required Meson action.
 	Action MesonActionType
 
-	// Target selects a Meson target.
+	// Selects a Meson target.
 	Target string
-	// ExtraArgs contains additional Meson arguments.
+	// Contains additional Meson arguments.
 	ExtraArgs []string
-	// Env contains environment variables for the Meson process.
+	// Contains environment variables for the Meson process.
 	Env []string
 }
 

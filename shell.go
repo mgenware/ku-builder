@@ -10,9 +10,9 @@ import (
 
 // Shell executes commands and stores parsed CLI arguments for a build session.
 type Shell struct {
-	// Args contains the parsed command-line arguments.
+	// Contains the parsed command-line arguments.
 	Args *CLIArgs
-	// Tunnel provides the underlying local shell operations.
+	// Provides the underlying local shell operations.
 	Tunnel *j9.Tunnel
 
 	shellCache *util.StringCache

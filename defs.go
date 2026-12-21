@@ -5,63 +5,70 @@ import (
 	"strings"
 )
 
-// MinMacosVersion is the minimum macOS deployment target.
+// Specifies the minimum macOS deployment target.
 const MinMacosVersion = "13.0"
 
-// MinIosVersion is the minimum iOS deployment target.
+// Specifies the minimum iOS deployment target.
 const MinIosVersion = "16.0"
 
-// MinAndroidAPI is the minimum Android API level.
+// Specifies the minimum Android API level.
 const MinAndroidAPI = "26"
 
-// OutDirName is the name of the output directory.
+// Names the output directory.
 const OutDirName = "out"
 
-// DistDirName is the name of the distribution directory.
+// Names the distribution directory.
 const DistDirName = "dist"
 
-// GlobalRepoDir is the default directory for repository checkouts.
+// Stores the default directory for repository checkouts.
 var GlobalRepoDir string
 var globalBuildDir string
 
-// PlatformEnum identifies a supported build platform.
+// Identifies a supported build platform.
 type PlatformEnum string
 
-// Supported platform values.
 const (
-	PlatformMacos   PlatformEnum = "macos"
-	PlatformIos     PlatformEnum = "ios"
-	PlatformDarwin  PlatformEnum = "darwin"
+	// Targets macOS.
+	PlatformMacos PlatformEnum = "macos"
+	// Targets iOS devices.
+	PlatformIos PlatformEnum = "ios"
+	// Targets macOS and iOS.
+	PlatformDarwin PlatformEnum = "darwin"
+	// Targets Android.
 	PlatformAndroid PlatformEnum = "android"
 )
 
-// ArchEnum identifies a supported CPU architecture.
+// Identifies a supported CPU architecture.
 type ArchEnum string
 
-// Supported architecture values.
 const (
-	ArchArm64  ArchEnum = "arm64"
+	// Targets 64-bit ARM.
+	ArchArm64 ArchEnum = "arm64"
+	// Targets 64-bit x86.
 	ArchX86_64 ArchEnum = "x86_64"
 )
 
-// SupportedArchs contains the architectures accepted by the CLI.
+// Lists the architectures accepted by the CLI.
 var SupportedArchs = map[ArchEnum]bool{
 	ArchArm64:  true,
 	ArchX86_64: true,
 }
 
-// SDKEnum identifies a supported SDK.
+// Identifies a supported SDK.
 type SDKEnum string
 
-// Supported SDK values.
 const (
-	SDKMacos        SDKEnum = "macosx"
-	SDKIos          SDKEnum = "iphoneos"
+	// Targets the macOS SDK.
+	SDKMacos SDKEnum = "macosx"
+	// Targets the iOS device SDK.
+	SDKIos SDKEnum = "iphoneos"
+	// Targets the iOS simulator SDK.
 	SDKIosSimulator SDKEnum = "iphonesimulator"
-	SDKAndroid      SDKEnum = "android"
+	// Targets the Android SDK.
+	SDKAndroid SDKEnum = "android"
 )
 
-// SupportedSDKs contains the SDKs accepted by the CLI.
+// Lists the SDKs accepted by the CLI.
 var SupportedSDKs = map[SDKEnum]bool{
 	SDKMacos:        true,
 	SDKIos:          true,
@@ -69,13 +76,13 @@ var SupportedSDKs = map[SDKEnum]bool{
 	SDKAndroid:      true,
 }
 
-// FatSDKs contains SDKs that need to be built as fat binaries.
+// Lists SDKs that need to be built as fat binaries.
 var FatSDKs = map[SDKEnum]bool{
 	SDKMacos:        true,
 	SDKIosSimulator: true,
 }
 
-// PlatformSDKs maps platforms to their supported SDKs.
+// Maps platforms to their supported SDKs.
 var PlatformSDKs = map[PlatformEnum][]SDKEnum{
 	PlatformMacos:   {SDKMacos},
 	PlatformIos:     {SDKIos, SDKIosSimulator},
@@ -83,7 +90,7 @@ var PlatformSDKs = map[PlatformEnum][]SDKEnum{
 	PlatformAndroid: {SDKAndroid},
 }
 
-// SDKArchs maps SDKs to their supported architectures.
+// Maps SDKs to their supported architectures.
 var SDKArchs = map[SDKEnum][]ArchEnum{
 	SDKMacos:        {ArchArm64, ArchX86_64},
 	SDKIos:          {ArchArm64},
@@ -91,16 +98,17 @@ var SDKArchs = map[SDKEnum][]ArchEnum{
 	SDKAndroid:      {ArchArm64, ArchX86_64},
 }
 
-// LibType identifies whether a library is static or dynamic.
+// Identifies whether a library is static or dynamic.
 type LibType int
 
-// Supported library types.
 const (
+	// Represents a static library.
 	LibTypeStatic LibType = iota
+	// Represents a dynamic library.
 	LibTypeDynamic
 )
 
-// String returns the textual name of the library type.
+// Returns the textual name of the library type.
 func (t LibType) String() string {
 	switch t {
 	case LibTypeStatic:
@@ -112,17 +120,19 @@ func (t LibType) String() string {
 	}
 }
 
-// BuildSystemEnum identifies a supported build system.
+// Identifies a supported build system.
 type BuildSystemEnum string
 
-// Supported build system values.
 const (
-	BuildSystemMake  BuildSystemEnum = "make"
+	// Uses Make.
+	BuildSystemMake BuildSystemEnum = "make"
+	// Uses CMake.
 	BuildSystemCmake BuildSystemEnum = "cmake"
+	// Uses Meson.
 	BuildSystemMeson BuildSystemEnum = "meson"
 )
 
-// SupportedLibTypes contains the library types supported by ku-builder.
+// Lists the library types supported by ku-builder.
 var SupportedLibTypes = map[LibType]bool{
 	LibTypeStatic:  true,
 	LibTypeDynamic: true,

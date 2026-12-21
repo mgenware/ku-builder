@@ -10,27 +10,30 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
-// AutoCleanTarget identifies directories cleaned automatically between build loop iterations.
-// AutoCleanTarget identifies directories cleaned automatically between build loop iterations.
+// Identifies directories cleaned automatically between build loop iterations.
 type AutoCleanTarget int
 
 // Supported automatic clean targets.
 const (
+	// Cleans output and distribution directories.
 	AutoCleanAll AutoCleanTarget = iota
+	// Cleans the output directory.
 	AutoCleanOutDir
+	// Cleans the distribution directory.
 	AutoCleanDistDir
+	// Performs no automatic cleaning.
 	AutoCleanNone
 )
 
 // StartEnvLoopOptions configures the environment build loop.
 type StartEnvLoopOptions struct {
-	// The main function to execute for each SDK/arch combination.
+	// Executes this function for each SDK and architecture combination.
 	LoopFn func(*BuildEnv)
-	// Called before the loop starts, can be used for setup.
+	// Runs before the loop starts and can perform setup.
 	BeforeAllFn func(*Shell)
-	// Called after the loop ends, can be used for teardown.
+	// Runs after the loop ends and can perform teardown.
 	AfterAllFn func(*Shell)
-	// Specifies which directories to automatically clean before each loop iteration.
+	// Specifies directories to clean before each loop iteration.
 	AutoClean AutoCleanTarget
 }
 
@@ -129,21 +132,21 @@ func CopyJNILibs(shell *Shell, libFileNames []string, headerFileNames []string) 
 
 // CopyJNILibsOptions configures JNI library and header copying.
 type CopyJNILibsOptions struct {
-	// Shell provides command logging and execution.
+	// Provides command logging and execution.
 	Shell *Shell
-	// DstLibsDir receives architecture-specific shared libraries.
+	// Receives architecture-specific shared libraries.
 	DstLibsDir string
-	// DstIncludeDir receives copied headers.
+	// Receives copied headers.
 	DstIncludeDir string
-	// LibFileNames lists shared libraries to copy.
+	// Lists shared libraries to copy.
 	LibFileNames []string
-	// HeaderFileNames lists headers or header directories to copy.
+	// Lists headers or header directories to copy.
 	HeaderFileNames []string
-	// Target is the source target name.
+	// Names the source target.
 	Target string
-	// Debug selects debug build paths.
+	// Selects debug build paths.
 	Debug bool
-	// KuDeploy enables deployment logging.
+	// Enables deployment logging.
 	KuDeploy bool
 }
 

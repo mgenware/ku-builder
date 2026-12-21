@@ -11,32 +11,32 @@ import (
 
 // CLIArgs contains parsed command-line build options.
 type CLIArgs struct {
-	// SDKs contains the selected SDKs.
+	// Contains the selected SDKs.
 	SDKs []SDKEnum
-	// Arch contains the selected architecture, or is empty for all supported architectures.
+	// Contains the selected architecture, or is empty for all supported architectures.
 	Arch ArchEnum
-	// Target is the build target name.
+	// Names the build target.
 	Target string
-	// Action is the requested CLI action.
+	// Identifies the requested CLI action.
 	Action CLIAction
-	// DebugBuild indicates whether to use debug build settings.
+	// Indicates whether to use debug build settings.
 	DebugBuild bool
-	// NDK is the Android NDK version or absolute path.
+	// Names the Android NDK version or absolute path.
 	NDK string
-	// CleanBuild indicates whether build directories should be cleaned.
+	// Indicates whether build directories should be cleaned.
 	CleanBuild bool
-	// SignArg is the signing identity.
+	// Names the signing identity.
 	SignArg string
-	// PlatformArg is the explicitly selected platform.
+	// Identifies the explicitly selected platform.
 	PlatformArg PlatformEnum
-	// HardenedRuntime enables hardened runtime signing.
+	// Enables hardened runtime signing.
 	HardenedRuntime bool
-	// LibType identifies the library type to build.
+	// Identifies the library type to build.
 	LibType LibType
-	// NoPull prevents pulling existing git repositories.
+	// Prevents pulling existing git repositories.
 	NoPull bool
 
-	// Options is the CLI options used during parsing.
+	// Stores the CLI options used during parsing.
 	Options *CLIOptions
 }
 
@@ -44,13 +44,13 @@ type CLIArgs struct {
 type CLIAction string
 
 const (
-	// CLIActionConfigure runs ./configure.
+	// Runs ./configure.
 	CLIActionConfigure CLIAction = "configure"
-	// CLIActionClean runs make clean.
+	// Runs make clean.
 	CLIActionClean CLIAction = "clean"
-	// CLIActionBuild runs make and make install.
+	// Runs make and make install.
 	CLIActionBuild CLIAction = "build"
-	// CLIActionMake runs make.
+	// Runs make.
 	CLIActionMake CLIAction = "make"
 )
 

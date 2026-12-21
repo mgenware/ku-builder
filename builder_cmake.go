@@ -9,9 +9,9 @@ import (
 
 // RunCmakeGenOptions configures CMake project generation.
 type RunCmakeGenOptions struct {
-	// Args contains CMake command-line arguments.
+	// Contains CMake command-line arguments.
 	Args []string
-	// Env contains environment variables for the CMake process.
+	// Contains environment variables for the CMake process.
 	Env []string
 }
 
@@ -32,26 +32,27 @@ func (bp *Builder) RunCmakeGen(opt *RunCmakeGenOptions) {
 	})
 }
 
-// CmakeActionType identifies a CMake build or install action.
-// CmakeActionType identifies a CMake build or install action.
+// Identifies a CMake build or install action.
 type CmakeActionType string
 
 // Supported CMake action values.
 const (
-	CmakeActionBuild   CmakeActionType = "build"
+	// Builds a CMake target.
+	CmakeActionBuild CmakeActionType = "build"
+	// Installs a CMake project.
 	CmakeActionInstall CmakeActionType = "install"
 )
 
 // RunCmakeBuildOrInstallOptions configures a CMake build or install operation.
 type RunCmakeBuildOrInstallOptions struct {
-	// Required.
+	// Identifies the required CMake action.
 	Action CmakeActionType
 
-	// Target selects a CMake target; an empty Target builds the default target.
+	// Selects a CMake target; an empty value builds the default target.
 	Target string
-	// ExtraArgs contains additional CMake arguments.
+	// Contains additional CMake arguments.
 	ExtraArgs []string
-	// Env contains environment variables for the CMake process.
+	// Contains environment variables for the CMake process.
 	Env []string
 }
 
@@ -137,11 +138,11 @@ func (bp *Builder) RunCmakeInstall(outFile string, vfOpt *VerifyFileOptions) {
 
 // GetCmakeGenArgsOptions controls CMake argument generation.
 type GetCmakeGenArgsOptions struct {
-	// EnableSystemPath enables the system include and library search paths.
+	// Enables the system include and library search paths.
 	EnableSystemPath bool
-	// Preset selects a CMake preset name.
+	// Selects a CMake preset name.
 	Preset string
-	// CleanBuild clears the CMake build directory before generation.
+	// Clears the CMake build directory before generation.
 	CleanBuild bool
 }
 

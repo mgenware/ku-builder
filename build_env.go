@@ -9,23 +9,23 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
-// BuildEnv contains resolved SDK, architecture, target, output, and temporary paths.
+// Contains resolved SDK, architecture, target, output, and temporary paths.
 type BuildEnv struct {
-	// Shell provides command and logging operations.
+	// Provides command and logging operations.
 	Shell *Shell
-	// OSEnv contains the selected SDK and architecture.
+	// Contains the selected SDK and architecture.
 	OSEnv *OSEnv
 
-	// Returns Shell.Args.
+	// References the parsed shell arguments.
 	CLIArgs *CLIArgs
-	// Returns OSEnv.SDK.
+	// References the selected SDK.
 	SDK SDKEnum
-	// Returns OSEnv.Arch.
+	// References the selected architecture.
 	Arch ArchEnum
 
-	// Example: ffmpeg
+	// Names the build target, such as ffmpeg.
 	Target string
-	// Example: libffmpeg
+	// Names the target library, such as libffmpeg.
 	TargetLibName string
 
 	// BuildTypeDir = ${RootBuildDir}/${release/debug}

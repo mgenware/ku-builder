@@ -7,35 +7,35 @@ import (
 
 // XCContext contains shared CLI and shell state for XCFramework builds.
 type XCContext struct {
-	// CLIArgs contains parsed command-line arguments.
+	// Contains parsed command-line arguments.
 	CLIArgs *ku.CLIArgs
-	// Tunnel provides process and shell operations.
+	// Provides process and shell operations.
 	Tunnel *j9.Tunnel
-	// Target is the selected build target.
+	// Names the selected build target.
 	Target string
 }
 
 // XCDylibContext contains a dynamic library build context and target SDK.
 type XCDylibContext struct {
-	// XCCtx is the parent XCFramework build context.
+	// References the parent XCFramework build context.
 	XCCtx *XCContext
-	// Info describes the dynamic library.
+	// Describes the dynamic library.
 	Info *XCDylibInfo
-	// SDK is the target SDK.
+	// Identifies the target SDK.
 	SDK ku.SDKEnum
 }
 
 // XCBuildOptions configures an XCFramework build.
 type XCBuildOptions struct {
-	// The fallback target if -target is not provided in CLI args.
+	// Provides the fallback target if -target is not provided in CLI args.
 	DefaultTarget string
 
-	// The allowed targets for CLI args.
+	// Lists the allowed targets for CLI args.
 	AllowedTargets []string
 	// LibNames contains library names included in the XCFramework.
 	LibNames []string
 
-	// K: lib name. V: header relative path.
+	// Maps library names to their header relative paths.
 	LibHeaderPathMap map[string]string
 
 	// GetModuleMapTargets returns targets that should receive module maps.
@@ -43,23 +43,22 @@ type XCBuildOptions struct {
 	// GetDylibModuleMapContent returns module map content for a dynamic library.
 	GetDylibModuleMapContent func(ctx *XCDylibContext) string
 
-	// An optional subdirectory under lib/ to search for dylibs.
+	// Searches this optional subdirectory under lib/ for dylibs.
 	LibSubDir string
 
-	// An optional subdirectory under include/ to search for headers.
+	// Searches this optional subdirectory under include/ for headers.
 	IncludeSubDir string
 
-	// Default is false. Only update dependency rpaths that are in the build directory.
-	// If true, update all dependency rpaths that are not in /usr/bin.
+	// Updates only dependency rpaths in the build directory by default.
+	// Set to true to update all dependency rpaths outside /usr/bin.
 	AggressiveDepRpathUpdates bool
 }
 
 // XCDylibInfo describes a dynamic library name and file name.
 type XCDylibInfo struct {
-	// Can be either a lib name or ffapp (ffprobe).
-	// Example: libavformat
+	// Names the library or tool, such as libavformat or ffprobe.
 	Name string
-	// Example: libavformat.61.7.100.dylib
+	// Names the dynamic library file, such as libavformat.61.7.100.dylib.
 	FileName string
 }
 

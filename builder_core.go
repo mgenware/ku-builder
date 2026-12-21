@@ -4,12 +4,12 @@ import "strings"
 
 // GetCompilerFlagsOptions controls compiler flag generation.
 type GetCompilerFlagsOptions struct {
-	// LD indicates linker-specific flag generation.
+	// Indicates linker-specific flag generation.
 	LD bool
-	// DisableArch prevents architecture flags from being added.
+	// Prevents architecture flags from being added.
 	DisableArch bool
 
-	// ExtraFlags are appended to the generated flags.
+	// Appends these flags to the generated flags.
 	ExtraFlags []string
 }
 
@@ -63,7 +63,7 @@ func (bp *Builder) GetCompilerFlagsString(opt *GetCompilerFlagsOptions) string {
 
 // GetToolchainEnvOptions controls Make toolchain environment generation.
 type GetToolchainEnvOptions struct {
-	// When true, override CFLAGS, CXXFLAGS, LDFLAGS.
+	// Overrides CFLAGS, CXXFLAGS, and LDFLAGS when true.
 	// Useful for make projects using `./configure`.
 	// Note that might override existing compiler flags provided by source repo.
 	// In that case, it's recommended to use `--extra-xxxflags` during `./configure`.

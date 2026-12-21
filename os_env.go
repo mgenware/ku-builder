@@ -15,9 +15,9 @@ var gStringCache = util.NewStringCache()
 
 // OSEnv represents an SDK and architecture combination.
 type OSEnv struct {
-	// SDK is the selected SDK.
+	// Identifies the selected SDK.
 	SDK SDKEnum
-	// Arch is the selected architecture.
+	// Identifies the selected architecture.
 	Arch ArchEnum
 
 	shell       *Shell

@@ -7,21 +7,21 @@ import (
 	"github.com/mgenware/ku-builder/io2"
 )
 
-// Builder provides build-system operations for a repository and build environment.
+// Provides build-system operations for a repository and build environment.
 type Builder struct {
-	// Repo describes the source repository.
+	// Describes the source repository.
 	Repo *RepoInfo
-	// BuildEnv contains resolved paths and target configuration.
+	// Contains resolved paths and target configuration.
 	BuildEnv *BuildEnv
 
-	// LibType identifies the library type being built.
+	// Identifies the library type being built.
 	LibType LibType
 
-	// For convenience.
+	// Provides command and logging operations.
 	Shell *Shell
-	// OS contains platform and toolchain operations.
+	// Contains platform and toolchain operations.
 	OS *OSEnv
-	// CLIArgs contains the resolved command-line arguments.
+	// Contains the resolved command-line arguments.
 	CLIArgs *CLIArgs
 
 	repoRootDir string
